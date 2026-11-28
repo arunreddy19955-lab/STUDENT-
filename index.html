@@ -3,533 +3,1072 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>STUDENT - iOS LMS</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <title>STUDENT LMS</title>
+  <link rel="icon" type="image/jpeg" href="ic_launcher.jpg" />
   <style>
-    * { -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
-    body { background: #F2F2F7; color: #1C1C1E; overflow-x: hidden; }
-    .glass {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --green: #16a34a;
+      --red: #dc2626;
+      --border: #e5e7eb;
     }
-    .ios-blue { background: linear-gradient(135deg, #007AFF 0%, #0055FF 100%); }
-    .ios-input {
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid #E5E5EA;
-      border-radius: 14px;
-      padding: 14px 16px;
-      width: 100%;
-      outline: none;
-      transition: border 0.2s;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+    .hidden { display: none !important; }
+
+    /* Auth Screens */
+    .auth-container {
+      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+      padding: 24px; max-width: 440px; margin: auto;
     }
-    .ios-input:focus { border-color: #007AFF; }
-    .ios-btn {
-      background: linear-gradient(135deg, #007AFF 0%, #0055FF 100%);
-      color: #fff;
-      border-radius: 16px;
-      font-weight: 600;
-      padding: 15px;
-      width: 100%;
-      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.28);
-      transition: transform 0.15s;
+    .auth-card {
+      background: var(--card); border-radius: 24px; padding: 28px 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
     }
-    .ios-btn:active { transform: scale(0.97); }
-    .drawer { transform: translateX(-105%); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-    .drawer.open { transform: translateX(0); }
-    .siri-orb {
-      width: 130px; height: 130px; border-radius: 50%;
-      background: conic-gradient(from 0deg, #00F2FE, #4FACFE, #A18CD1, #FBC2EB, #00F2FE);
-      box-shadow: 0 0 35px rgba(79, 172, 254, 0.65), inset 0 0 20px rgba(255,255,255,0.6);
-      animation: spinOrb 4s linear infinite;
+    .app-logo-wrap { text-align: center; margin-bottom: 18px; }
+    .app-logo-wrap img {
+      width: 78px; height: 78px; border-radius: 20px; object-fit: cover;
+      border: 2px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
-    .siri-orb.listening {
-      animation: spinOrb 1.2s linear infinite, pulseOrb 0.8s ease-in-out infinite alternate;
-      box-shadow: 0 0 55px rgba(0, 242, 254, 0.95);
+    .app-logo-wrap h2 { margin-top: 10px; font-size: 22px; color: var(--primary); letter-spacing: 0.5px; }
+    .app-logo-wrap p { font-size: 13px; color: var(--muted); }
+
+    .input-group { margin-bottom: 14px; }
+    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    .input-group input, .input-group select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 15px; outline: none; transition: 0.2s;
     }
-    @keyframes spinOrb { 100% { transform: rotate(360deg); } }
-    @keyframes pulseOrb { 0% { scale: 0.95; } 100% { scale: 1.15; } }
-    .banner-toast {
-      transform: translateY(-130%);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    .input-group input:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
     }
-    .banner-toast.show { transform: translateY(0); }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline {
+      background: transparent; border: 1.5px solid var(--primary); color: var(--primary);
+    }
+    .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; border-radius: 10px; }
+
+    .auth-links {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 14px; font-size: 13px;
+    }
+    .link-btn { color: var(--primary); font-weight: 600; cursor: pointer; background: none; border: none; font-size: 13px; }
+    .error-msg { color: var(--red); font-size: 13px; margin-bottom: 10px; text-align: center; }
+    .success-msg { color: var(--green); font-size: 13px; margin-bottom: 10px; text-align: center; }
+
+    /* Top Header (Google Classroom Style) */
+    .topbar {
+      position: sticky; top: 0; z-index: 50; background: var(--card);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    .hamburger {
+      width: 40px; height: 40px; border-radius: 12px; border: none;
+      background: #f1f5f9; font-size: 20px; cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .top-title { text-align: center; }
+    .top-title h1 { font-size: 16px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; }
+    .top-title span { font-size: 11px; color: var(--muted); display: block; }
+    .top-avatar {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--primary); cursor: pointer;
+    }
+
+    /* Google Classroom Side Drawer */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90;
+      opacity: 0; pointer-events: none; transition: 0.25s;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; left: -290px; width: 280px; height: 100%;
+      background: var(--card); z-index: 100; transition: 0.28s ease;
+      display: flex; flex-direction: column; box-shadow: 4px 0 24px rgba(0,0,0,0.12);
+    }
+    .drawer.open { left: 0; }
+    .drawer-header {
+      padding: 22px 18px; background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: #fff; display: flex; align-items: center; gap: 12px;
+    }
+    .drawer-header img { width: 48px; height: 48px; border-radius: 14px; background: #fff; object-fit: cover; }
+    .drawer-menu { padding: 12px 10px; flex: 1; overflow-y: auto; }
+    .drawer-item {
+      display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+      border-radius: 0 24px 24px 0; margin-right: 10px; font-size: 14px;
+      font-weight: 600; color: #374151; cursor: pointer; margin-bottom: 4px;
+    }
+    .drawer-item.active { background: #e8f0fe; color: var(--primary); }
+    .drawer-divider { height: 1px; background: var(--border); margin: 8px 14px; }
+
+    /* Floating Swipe Pill Switcher (Like User Screenshot 2) */
+    .pill-wrap {
+      display: flex; justify-content: center; padding: 12px 16px 4px;
+    }
+    .floating-pill {
+      position: relative; display: flex; background: #262626; padding: 4px;
+      border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+    }
+    .pill-slider {
+      position: absolute; top: 4px; left: 4px; height: calc(100% - 8px);
+      width: calc(33.33% - 3px); background: #404040; border-radius: 999px;
+      transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .pill-tab {
+      position: relative; z-index: 2; padding: 8px 18px; color: #d4d4d4;
+      font-size: 13px; font-weight: 600; border: none; background: none; cursor: pointer;
+      min-width: 96px; text-align: center; transition: 0.2s;
+    }
+    .pill-tab.active { color: #ffffff; }
+
+    /* Main Content & Swipe Area */
+    .main-container { max-width: 600px; margin: auto; padding: 14px 16px 40px; }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04); margin-bottom: 14px;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Always Visible 3 Education Cards (School, Inter, B.Tech) */
+    .edu-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    .edu-banner {
+      border-radius: 16px; padding: 14px 16px; color: #fff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .edu-btech { background: linear-gradient(135deg, #1a73e8, #2563eb); }
+    .edu-inter { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .edu-school { background: linear-gradient(135deg, #4f46e5, #4338ca); }
+    .edu-banner small { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; display: block; }
+    .edu-banner h3 { font-size: 16px; margin: 2px 0; }
+    .edu-banner p { font-size: 12px; opacity: 0.9; }
+    .edu-badge { background: rgba(255,255,255,0.2); padding: 6px 10px; border-radius: 10px; font-weight: 700; font-size: 13px; }
+
+    /* Quick Stats */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); padding: 14px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+    .stat-box span { font-size: 12px; color: var(--muted); }
+    .stat-box h3 { font-size: 19px; margin: 4px 0; }
+    .stat-box a { font-size: 12px; color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
+
+    /* Calendar Attendance */
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-day-name { font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-cell {
+      aspect-ratio: 1; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; cursor: pointer; position: relative;
+    }
+    .cal-cell.present { background: #dcfce7; border-color: var(--green); color: #14532d; }
+    .cal-cell.absent { background: #fee2e2; border-color: var(--red); color: #7f1d1d; }
+    .cal-mark { font-size: 12px; line-height: 1; margin-top: 2px; }
+
+    /* Attendance Bar Graph */
+    .graph-bars {
+      display: flex; align-items: flex-end; justify-content: space-around;
+      height: 140px; padding: 16px 8px 6px; background: #f8fafc; border-radius: 14px; margin-top: 10px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; width: 22%; }
+    .bar-fill {
+      width: 34px; border-radius: 8px 8px 0 0; transition: height 0.4s ease;
+      min-height: 6px;
+    }
+    .bar-label { font-size: 11px; font-weight: 600; margin-top: 6px; color: var(--muted); }
+    .bar-val { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+
+    /* Student AI Chat */
+    .chat-box {
+      height: 340px; overflow-y: auto; background: #f8fafc; border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+    .msg.ai { background: #ffffff; border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); outline: none; }
+
+    /* Certificates & ID Vault */
+    .doc-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; background: #f8fafc; border-radius: 12px; margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+    .doc-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; margin-right: 10px; }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 150;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 20px; padding: 20px; max-width: 420px; width: 100%;
+      max-height: 85vh; overflow-y: auto;
+    }
   </style>
 </head>
-<body class="min-h-screen">
+<body>
 
-  <!-- iOS Notification Banner Popup -->
-  <div id="iosBanner" class="banner-toast fixed top-3 left-3 right-3 z-50 glass rounded-2xl p-4 flex items-center gap-3 shadow-xl">
-    <div class="w-10 h-10 rounded-xl ios-blue flex items-center justify-center text-white shrink-0">
-      <i class="fa-solid fa-graduation-cap"></i>
-    </div>
-    <div class="flex-1 min-w-0">
-      <div class="flex justify-between items-center">
-        <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">STUDENT ALERT</span>
-        <span class="text-[11px] text-gray-400">now</span>
+  <!-- ==================== 1. AUTHENTICATION SECTION ==================== -->
+  <div id="authSection" class="auth-container">
+    <div class="auth-card">
+      <div class="app-logo-wrap">
+        <img src="ic_launcher.jpg" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
+        <h2>STUDENT APP</h2>
+        <p id="authSubtitle">Sign in to your learning workspace</p>
       </div>
-      <p id="bannerText" class="text-sm font-medium text-gray-800 truncate">Class starts in 1 hour!</p>
+
+      <div id="authError" class="error-msg hidden"></div>
+      <div id="authSuccess" class="success-msg hidden"></div>
+
+      <!-- SIGN IN FORM (ID/Phone/Email, Password, Forgot Password) -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label>Student ID / Phone Number / Email ID</label>
+          <input type="text" id="loginIdentifier" placeholder="Enter ID, Phone, or Email" required />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter Password" required />
+        </div>
+        <button type="submit" class="btn">Sign In</button>
+        <div class="auth-links">
+          <button type="button" class="link-btn" onclick="switchAuthMode('forgot')">Forgot Password?</button>
+          <button type="button" class="link-btn" onclick="switchAuthMode('register')">Create Account</button>
+        </div>
+      </form>
+
+      <!-- REGISTRATION FORM (Only Phone/Email, Password, Confirm Password) -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="input-group">
+          <label>Phone Number or Email ID</label>
+          <input type="text" id="regIdentifier" placeholder="e.g. 9876543210 or student@gmail.com" required />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Create Password" required />
+        </div>
+        <div class="input-group">
+          <label>Confirm Password</label>
+          <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required />
+        </div>
+        <button type="submit" class="btn">Register & Continue</button>
+        <div class="auth-links" style="justify-content:center;">
+          <span>Already have an account? <button type="button" class="link-btn" onclick="switchAuthMode('login')">Sign In</button></span>
+        </div>
+      </form>
+
+      <!-- FORGOT PASSWORD -> PHONE OTP -> NEW PASSWORD -->
+      <div id="forgotForm" class="hidden">
+        <div id="otpStep1">
+          <div class="input-group">
+            <label>Registered Phone Number</label>
+            <input type="tel" id="forgotPhone" placeholder="Enter 10-digit Phone Number" />
+          </div>
+          <button type="button" class="btn" onclick="sendOTP()">Send OTP</button>
+        </div>
+
+        <div id="otpStep2" class="hidden">
+          <div class="input-group">
+            <label>Enter 4-Digit OTP</label>
+            <input type="number" id="otpInput" placeholder="Enter OTP sent to phone" />
+          </div>
+          <button type="button" class="btn" onclick="verifyOTP()">Verify OTP</button>
+        </div>
+
+        <div id="otpStep3" class="hidden">
+          <div class="input-group">
+            <label>New Password</label>
+            <input type="password" id="newResetPassword" placeholder="Enter New Password" />
+          </div>
+          <button type="button" class="btn" onclick="resetPassword()">Update Password</button>
+        </div>
+
+        <div class="auth-links" style="justify-content:center;">
+          <button type="button" class="link-btn" onclick="switchAuthMode('login')">← Back to Sign In</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- 1. WELCOME SCREEN -->
-  <div id="screenWelcome" class="min-h-screen flex flex-col justify-between p-6">
-    <div class="flex-1 flex flex-col justify-center items-center text-center">
-      <div class="w-28 h-28 rounded-[28px] ios-blue flex items-center justify-center shadow-xl mb-6 relative">
-        <i class="fa-solid fa-graduation-cap text-white text-5xl"></i>
-        <i class="fa-solid fa-sparkles text-cyan-200 text-base absolute top-4 right-4"></i>
+  <!-- ==================== 2. FIRST-TIME EDUCATION SETUP ==================== -->
+  <div id="eduSetupSection" class="auth-container hidden">
+    <div class="auth-card">
+      <div class="app-logo-wrap">
+        <h2>Academic Profile Setup</h2>
+        <p>Enter your School, Inter & B.Tech details (Always saved in your app)</p>
       </div>
-      <h1 class="text-3xl font-extrabold tracking-tight">STUDENT</h1>
-      <p class="text-gray-500 mt-1 text-sm">Learning made organized</p>
-    </div>
-    <div class="space-y-3 pb-4">
-      <button onclick="showScreen('screenRegister')" class="ios-btn text-base">Register / Sign Up</button>
-      <button onclick="showScreen('screenLogin')" class="w-full glass py-4 rounded-2xl font-semibold text-[#007AFF] text-base">Sign In</button>
+      <form onsubmit="saveEducationDetails(event)">
+        <div class="input-group">
+          <label>Student Full Name</label>
+          <input type="text" id="setupName" placeholder="e.g. Arun Reddy" required />
+        </div>
+        <div class="input-group">
+          <label>School (10th) Name & CGPA / %</label>
+          <input type="text" id="setupSchool" placeholder="e.g. ZPHS High School - 9.5 CGPA" required />
+        </div>
+        <div class="input-group">
+          <label>Intermediate (12th) College & Marks / %</label>
+          <input type="text" id="setupInter" placeholder="e.g. Narayana Jr College - 96.6%" required />
+        </div>
+        <div class="input-group">
+          <label>B.Tech College, Branch & CGPA</label>
+          <input type="text" id="setupBtech" placeholder="e.g. CSE (2nd Year) - 7.8 CGPA" required />
+        </div>
+        <button type="submit" class="btn">Save & Enter Dashboard</button>
+      </form>
     </div>
   </div>
 
-  <!-- 2. REGISTRATION SCREEN -->
-  <div id="screenRegister" class="hidden min-h-screen p-6 flex flex-col">
-    <div class="flex items-center gap-3 mb-5">
-      <button onclick="showScreen('screenWelcome')" class="w-10 h-10 glass rounded-full flex items-center justify-center text-blue-600">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <h2 class="text-2xl font-bold">Registration</h2>
-    </div>
-    <div class="space-y-3.5 flex-1">
-      <select id="regTrack" class="ios-input font-medium">
-        <option value="B.Tech">B.Tech (Engineering)</option>
-        <option value="Intermediate">Intermediate (11th - 12th)</option>
-        <option value="School">School (1st - 10th)</option>
-      </select>
-      <input id="regCollege" type="text" placeholder="School / College Name" class="ios-input" />
-      <input id="regName" type="text" placeholder="Full Name (e.g. Arun)" class="ios-input" />
-      <div class="grid grid-cols-2 gap-3">
-        <input id="regAge" type="number" placeholder="Age" class="ios-input" />
-        <input id="regDob" type="date" class="ios-input text-gray-600" />
+  <!-- ==================== 3. MAIN STUDENT APP ==================== -->
+  <div id="mainAppSection" class="hidden">
+    <!-- Top Header with 3-Lines Google Classroom Drawer Trigger -->
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleDrawer(true)">☰</button>
+      <div class="top-title">
+        <h1>STUDENT</h1>
+        <span id="headerStudentId">ID: 83626278</span>
       </div>
-      <input id="regContact" type="text" placeholder="Phone Number or Email ID" class="ios-input" />
-      <input id="regPass" type="password" placeholder="Create Password" class="ios-input" />
-      <input id="regConfirm" type="password" placeholder="Confirm Password" class="ios-input" />
-    </div>
-    <button onclick="completeRegistration()" class="ios-btn mt-5">Create Account & Get ID</button>
-  </div>
+      <img src="ic_launcher.jpg" class="top-avatar" onclick="navigateTab('profile')" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
+    </header>
 
-  <!-- 3. GENERATED 8-DIGIT ID SCREEN -->
-  <div id="screenGeneratedId" class="hidden min-h-screen p-6 flex flex-col justify-center items-center text-center">
-    <div class="glass rounded-[30px] p-7 w-full max-w-sm space-y-5">
-      <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto text-3xl">
-        <i class="fa-solid fa-check"></i>
-      </div>
-      <h3 class="text-xl font-bold">Account Created!</h3>
-      <p class="text-xs text-gray-500">Your unique 8-digit Student ID is generated. Save it for Sign In:</p>
-      <div id="generatedIdBox" class="bg-blue-50 border border-blue-200 rounded-2xl py-4 px-6 text-3xl font-mono font-extrabold tracking-widest text-[#007AFF]">
-        71253014
-      </div>
-      <button onclick="copyIdAndGoLogin()" class="ios-btn">Copy ID & Go to Sign In</button>
-    </div>
-  </div>
-
-  <!-- 4. SIGN IN SCREEN -->
-  <div id="screenLogin" class="hidden min-h-screen p-6 flex flex-col justify-between">
-    <div>
-      <button onclick="showScreen('screenWelcome')" class="w-10 h-10 glass rounded-full flex items-center justify-center text-blue-600 mb-6">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <h2 class="text-3xl font-bold">Sign In</h2>
-      <p class="text-gray-500 text-sm mt-1">Enter your 8-digit Student ID & Password</p>
-      <div class="space-y-4 mt-8">
-        <input id="loginId" type="number" placeholder="Student ID (e.g. 71253014)" class="ios-input font-mono text-lg" />
-        <input id="loginPass" type="password" placeholder="Password" class="ios-input" />
-      </div>
-    </div>
-    <button onclick="loginUser()" class="ios-btn mb-4">Sign In</button>
-  </div>
-
-  <!-- 5. MAIN DASHBOARD (HOME + TABS) -->
-  <div id="screenApp" class="hidden min-h-screen pb-24">
-    <!-- Top Header with Left 3-Lines Hamburger -->
-    <div class="px-5 pt-5 pb-3 flex items-center justify-between">
-      <button onclick="toggleDrawer(true)" class="w-11 h-11 glass rounded-2xl flex items-center justify-center text-gray-800 text-lg">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-      <div class="text-center">
-        <span class="font-extrabold text-[#007AFF] tracking-wide text-base">STUDENT</span>
-        <p id="headerIdBadge" class="text-[11px] text-gray-400 font-mono">ID: 71253014</p>
-      </div>
-      <button onclick="triggerNotification('Reminder: Class starts in 1 hour! Mark attendance on time.')" class="w-11 h-11 glass rounded-2xl flex items-center justify-center text-gray-800 relative">
-        <i class="fa-solid fa-bell"></i>
-        <span class="w-2.5 h-2.5 bg-red-500 rounded-full absolute top-2.5 right-2.5"></span>
-      </button>
-    </div>
-
-    <!-- HOME TAB -->
-    <div id="tabHome" class="px-5 space-y-4">
-      <div class="pt-1">
-        <h1 class="text-2xl font-bold">Hello, <span id="dashName">Arun</span> 👋</h1>
-        <p class="text-xs text-gray-500">Your learning overview</p>
-      </div>
-
-      <!-- Hero Banner -->
-      <div class="ios-blue rounded-[24px] p-5 text-white shadow-lg">
-        <p class="text-[11px] uppercase tracking-widest opacity-80 font-semibold">YOUR LEARNING SPACE</p>
-        <h2 id="dashTrack" class="text-2xl font-extrabold mt-1">B.Tech</h2>
-        <p class="text-xs opacity-90 mt-1">Stay on track. Learn every day.</p>
-      </div>
-
-      <!-- Attendance & Assignments -->
-      <div class="grid grid-cols-2 gap-3">
-        <div onclick="switchTab('tabAttendance')" class="glass rounded-2xl p-4">
-          <p class="text-xs text-gray-500">Attendance</p>
-          <p id="dashAttStatus" class="text-base font-bold mt-1 text-gray-900">Not marked</p>
-          <p class="text-[11px] text-blue-600 mt-1">Tap to mark →</p>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-gray-500">Assignments</p>
-          <p class="text-base font-bold mt-1 text-gray-900">2 Due Soon</p>
-          <p class="text-[11px] text-gray-400 mt-1">View tasks</p>
-        </div>
-      </div>
-
-      <!-- Quick Access -->
-      <div class="glass rounded-2xl p-4">
-        <p class="text-sm font-bold mb-3">Quick access</p>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <button onclick="switchTab('tabAttendance')" class="p-3 rounded-xl bg-blue-50/70 text-[#007AFF]">
-            <i class="fa-solid fa-calendar-check text-xl mb-1"></i>
-            <p class="text-xs font-semibold">Attendance</p>
-          </button>
-          <button onclick="switchTab('tabSchedule')" class="p-3 rounded-xl bg-blue-50/70 text-[#007AFF]">
-            <i class="fa-solid fa-clock text-xl mb-1"></i>
-            <p class="text-xs font-semibold">Schedule</p>
-          </button>
-          <button onclick="switchTab('tabSiri')" class="p-3 rounded-xl bg-purple-50 text-purple-600">
-            <i class="fa-solid fa-microphone-lines text-xl mb-1"></i>
-            <p class="text-xs font-semibold">Siri AI</p>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ATTENDANCE TAB -->
-    <div id="tabAttendance" class="hidden px-5 space-y-4">
-      <h2 class="text-xl font-bold pt-2">Daily Attendance</h2>
-      <div class="glass rounded-2xl p-5 space-y-4">
-        <p class="text-sm text-gray-600">Mark today's status & get 1-hour pre/post class alerts:</p>
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="markAttendance('Present ✅')" class="py-3.5 rounded-xl bg-green-500 text-white font-bold shadow">Present</button>
-          <button onclick="markAttendance('Absent ❌')" class="py-3.5 rounded-xl bg-red-500 text-white font-bold shadow">Absent</button>
-        </div>
-      </div>
-      <div class="glass rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-bold">Smart Class Reminders</h3>
-        <div class="flex items-center justify-between text-xs bg-white p-3 rounded-xl">
-          <span>⏰ 1 Hour Before School/College (08:00 AM)</span>
-          <span class="text-green-600 font-bold">ON</span>
-        </div>
-        <div class="flex items-center justify-between text-xs bg-white p-3 rounded-xl">
-          <span>🔔 After Class Summary Alert (04:30 PM)</span>
-          <span class="text-green-600 font-bold">ON</span>
-        </div>
-        <button onclick="triggerNotification('Custom Reminder: Revise today\'s lecture notes!')" class="w-full py-3 rounded-xl bg-blue-50 text-[#007AFF] text-xs font-bold">
-          Test Apple Chime Notification
-        </button>
-      </div>
-    </div>
-
-    <!-- SCHEDULE TAB -->
-    <div id="tabSchedule" class="hidden px-5 space-y-3">
-      <h2 class="text-xl font-bold pt-2">Today's Schedule</h2>
-      <div class="glass rounded-2xl p-4 flex justify-between items-center">
-        <div><p class="font-bold text-sm">Mathematics / Core Lab</p><p class="text-xs text-gray-500">09:00 AM - 10:30 AM</p></div>
-        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">Room 204</span>
-      </div>
-      <div class="glass rounded-2xl p-4 flex justify-between items-center">
-        <div><p class="font-bold text-sm">Computer Science & AI</p><p class="text-xs text-gray-500">11:00 AM - 12:30 PM</p></div>
-        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">Lab 1</span>
-      </div>
-    </div>
-
-    <!-- SIRI AI VOICE ASSISTANT TAB -->
-    <div id="tabSiri" class="hidden px-5 flex flex-col items-center text-center pt-4 space-y-5">
-      <div>
-        <h2 class="text-xl font-bold">Siri Study Assistant</h2>
-        <p class="text-xs text-gray-500">Tap the orb and ask any study doubt by voice</p>
-      </div>
-
-      <!-- Glowing Siri Waveform Orb -->
-      <button onclick="startSiriVoice()" class="my-3 relative flex items-center justify-center">
-        <div id="siriOrb" class="siri-orb flex items-center justify-center">
-          <i class="fa-solid fa-microphone text-white text-3xl"></i>
-        </div>
-      </button>
-      <p id="siriStatus" class="text-xs font-semibold text-blue-600">Tap Orb to Speak</p>
-
-      <!-- Siri Response Box -->
-      <div class="glass rounded-2xl p-4 w-full text-left space-y-2">
-        <p class="text-[11px] font-bold text-gray-400 uppercase">Siri Response</p>
-        <p id="siriReply" class="text-sm text-gray-800 leading-relaxed">Hi! I am your Siri study assistant. Ask me any doubt in Science, Maths, Coding, or exam preparation.</p>
-      </div>
-
-      <!-- Text Fallback Input -->
-      <div class="flex gap-2 w-full">
-        <input id="siriTextInput" type="text" placeholder="Or type your doubt here..." class="ios-input text-sm py-3" />
-        <button onclick="askSiriText()" class="px-5 rounded-2xl ios-blue text-white font-bold"><i class="fa-solid fa-paper-plane"></i></button>
-      </div>
-    </div>
-
-    <!-- Bottom iOS Navigation Bar -->
-    <div class="fixed bottom-0 left-0 right-0 glass border-t border-gray-200 px-4 py-2 flex justify-around items-center z-30">
-      <button onclick="switchTab('tabHome')" class="nav-btn text-[#007AFF] flex flex-col items-center text-xs font-semibold">
-        <i class="fa-solid fa-house text-lg mb-0.5"></i>Home
-      </button>
-      <button onclick="switchTab('tabAttendance')" class="nav-btn text-gray-500 flex flex-col items-center text-xs">
-        <i class="fa-solid fa-calendar-check text-lg mb-0.5"></i>Attendance
-      </button>
-      <button onclick="switchTab('tabSiri')" class="nav-btn text-purple-600 flex flex-col items-center text-xs font-bold">
-        <div class="w-10 h-10 rounded-full ios-blue text-white flex items-center justify-center -mt-4 shadow-md">
-          <i class="fa-solid fa-microphone"></i>
-        </div>
-        Siri AI
-      </button>
-      <button onclick="switchTab('tabSchedule')" class="nav-btn text-gray-500 flex flex-col items-center text-xs">
-        <i class="fa-solid fa-calendar-days text-lg mb-0.5"></i>Schedule
-      </button>
-      <button onclick="toggleDrawer(true)" class="nav-btn text-gray-500 flex flex-col items-center text-xs">
-        <i class="fa-solid fa-user text-lg mb-0.5"></i>Profile
-      </button>
-    </div>
-  </div>
-
-  <!-- SLIDE-OUT HAMBURGER PROFILE DRAWER -->
-  <div id="drawerOverlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/40 z-40"></div>
-  <div id="profileDrawer" class="drawer fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-[#F2F2F7] z-50 p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
-    <div class="space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="text-lg font-bold">My Profile</h3>
-        <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <!-- Editable Profile Photo -->
-      <div class="glass rounded-2xl p-4 text-center space-y-2">
-        <div class="relative w-20 h-20 mx-auto">
-          <img id="profImg" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-20 h-20 rounded-full object-cover border-2 border-[#007AFF]" />
-          <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full ios-blue text-white flex items-center justify-center text-xs cursor-pointer shadow">
-            <i class="fa-solid fa-camera"></i>
-            <input type="file" accept="image/*" onchange="updatePhoto(event)" class="hidden" />
-          </label>
-        </div>
-        <p id="profIdDisplay" class="text-xs font-mono font-bold text-[#007AFF]">Student ID: 71253014</p>
-      </div>
-
-      <!-- Editable Details (Name, Age, DOB) -->
-      <div class="glass rounded-2xl p-4 space-y-3">
+    <!-- Google Classroom Style Side Drawer -->
+    <div id="drawerOverlay" class="drawer-overlay" onclick="toggleDrawer(false)"></div>
+    <aside id="sideDrawer" class="drawer">
+      <div class="drawer-header">
+        <img src="ic_launcher.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
         <div>
-          <label class="text-[11px] text-gray-500 font-semibold">Full Name</label>
-          <input id="editName" type="text" class="ios-input py-2.5 text-sm mt-1" />
+          <h3 id="drawerName" style="font-size:16px;">Student</h3>
+          <small id="drawerId" style="opacity:0.85;">ID: 83626278</small>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-[11px] text-gray-500 font-semibold">Age</label>
-            <input id="editAge" type="number" class="ios-input py-2.5 text-sm mt-1" />
-          </div>
-          <div>
-            <label class="text-[11px] text-gray-500 font-semibold">Date of Birth</label>
-            <input id="editDob" type="date" class="ios-input py-2.5 text-xs mt-1" />
-          </div>
-        </div>
-        <button onclick="saveProfile()" class="ios-btn py-3 text-sm">Save Profile Changes</button>
+      </div>
+      <div class="drawer-menu">
+        <div class="drawer-item active" data-nav="home" onclick="navigateTab('home')">🏠 Home Dashboard</div>
+        <div class="drawer-item" data-nav="attendance" onclick="navigateTab('attendance')">📅 Calendar Attendance & Graph</div>
+        <div class="drawer-item" data-nav="studentai" onclick="navigateTab('studentai')">🤖 Student AI Assistant</div>
+        <div class="drawer-divider"></div>
+        <div class="drawer-item" data-nav="vault" onclick="navigateTab('vault')">🗂️ Certificates & ID Vault</div>
+        <div class="drawer-item" data-nav="tools" onclick="navigateTab('tools')">🎓 CGPA & Exam Countdown</div>
+        <div class="drawer-item" data-nav="profile" onclick="navigateTab('profile')">👤 Profile & Education Edit</div>
+        <div class="drawer-divider"></div>
+        <div class="drawer-item" style="color:var(--red);" onclick="logoutUser()">🚪 Logout</div>
+      </div>
+    </aside>
+
+    <!-- Floating Swipe Pill Switcher (Like User Screenshot 2) -->
+    <div class="pill-wrap">
+      <div class="floating-pill" id="floatingPill">
+        <div class="pill-slider" id="pillSlider"></div>
+        <button class="pill-tab active" onclick="navigateTab('home')">Home</button>
+        <button class="pill-tab" onclick="navigateTab('attendance')">Attendance</button>
+        <button class="pill-tab" onclick="navigateTab('studentai')">Student AI</button>
       </div>
     </div>
 
-    <!-- Bottom Logout Button -->
-    <button onclick="logoutUser()" class="w-full py-3.5 rounded-2xl bg-red-500 text-white font-bold text-sm shadow mt-6">
-      <i class="fa-solid fa-right-from-bracket mr-2"></i>Log Out
-    </button>
+    <!-- Swipeable Content Area -->
+    <main class="main-container" id="swipeArea">
+
+      <!-- TAB 1: HOME DASHBOARD -->
+      <section id="tab-home">
+        <h2 style="font-size:21px; margin-bottom:2px;">Hello, <span id="dashStudentName">Student</span> 👋</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Your complete academic overview</p>
+
+        <!-- ALWAYS VISIBLE 3 EDUCATION DETAILS (B.Tech, Inter, School) -->
+        <div class="edu-grid">
+          <div class="edu-banner edu-btech">
+            <div>
+              <small>B.Tech Details</small>
+              <h3 id="cardBtech">B.Tech CSE</h3>
+              <p>Active Semester • On Track</p>
+            </div>
+            <span class="edu-badge">B.Tech</span>
+          </div>
+          <div class="edu-banner edu-inter">
+            <div>
+              <small>Intermediate (12th)</small>
+              <h3 id="cardInter">MPC Stream</h3>
+              <p>Board of Intermediate</p>
+            </div>
+            <span class="edu-badge">Inter</span>
+          </div>
+          <div class="edu-banner edu-school">
+            <div>
+              <small>School (10th SSC)</small>
+              <h3 id="cardSchool">Secondary School</h3>
+              <p>SSC Board</p>
+            </div>
+            <span class="edu-badge">10th</span>
+          </div>
+        </div>
+
+        <!-- Attendance & Exam Summary -->
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Overall Attendance</span>
+            <h3 id="homeAttPercent" style="color:var(--green);">0%</h3>
+            <a onclick="navigateTab('attendance')">Mark Calendar →</a>
+          </div>
+          <div class="stat-box">
+            <span>Next Exam Countdown</span>
+            <h3 id="homeExamDays">14 Days</h3>
+            <a onclick="navigateTab('tools')">View Tools →</a>
+          </div>
+        </div>
+
+        <!-- Quick Access Cards (Replaced Siri AI with Student AI) -->
+        <div class="card">
+          <div class="card-title">Quick Access</div>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; text-align:center;">
+            <div onclick="navigateTab('attendance')" style="background:#eff6ff; padding:14px 8px; border-radius:14px; cursor:pointer;">
+              <div style="font-size:22px;">📅</div>
+              <div style="font-size:12px; font-weight:700; color:var(--primary); margin-top:4px;">Attendance</div>
+            </div>
+            <div onclick="navigateTab('vault')" style="background:#f0fdf4; padding:14px 8px; border-radius:14px; cursor:pointer;">
+              <div style="font-size:22px;">🪪</div>
+              <div style="font-size:12px; font-weight:700; color:var(--green); margin-top:4px;">IDs & Certs</div>
+            </div>
+            <div onclick="navigateTab('studentai')" style="background:#f5f3ff; padding:14px 8px; border-radius:14px; cursor:pointer;">
+              <div style="font-size:22px;">🤖</div>
+              <div style="font-size:12px; font-weight:700; color:#7c3aed; margin-top:4px;">Student AI</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CALENDAR ATTENDANCE + GRAPH + 75% BUNK CALCULATOR -->
+      <section id="tab-attendance" class="hidden">
+        <div class="card">
+          <div class="cal-header">
+            <button class="btn btn-sm btn-outline" onclick="changeMonth(-1)">◀</button>
+            <h3 id="calMonthYear" style="font-size:16px;">Month Year</h3>
+            <button class="btn btn-sm btn-outline" onclick="changeMonth(1)">▶</button>
+          </div>
+          <p style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px;">
+            Tap any date: 1st tap = <b style="color:var(--green);">✔️ Present</b> | 2nd tap = <b style="color:var(--red);">❌ Absent</b> | 3rd tap = Clear
+          </p>
+          <div class="cal-grid" id="calendarGrid"></div>
+        </div>
+
+        <!-- Attendance Analytics Graph -->
+        <div class="card">
+          <div class="card-title">
+            <span>Attendance Graph & 75% Status</span>
+            <span id="attRatioBadge" style="font-size:12px; color:var(--primary);">0/0 Days</span>
+          </div>
+          <div class="graph-bars">
+            <div class="bar-col">
+              <span class="bar-val" id="gPresentVal" style="color:var(--green);">0</span>
+              <div class="bar-fill" id="gPresentBar" style="height:10%; background:var(--green);"></div>
+              <span class="bar-label">Present ✔️</span>
+            </div>
+            <div class="bar-col">
+              <span class="bar-val" id="gAbsentVal" style="color:var(--red);">0</span>
+              <div class="bar-fill" id="gAbsentBar" style="height:10%; background:var(--red);"></div>
+              <span class="bar-label">Absent ❌</span>
+            </div>
+            <div class="bar-col">
+              <span class="bar-val" id="gPercentVal" style="color:var(--primary);">0%</span>
+              <div class="bar-fill" id="gPercentBar" style="height:10%; background:var(--primary);"></div>
+              <span class="bar-label">Score %</span>
+            </div>
+          </div>
+          <p id="bunkAdvice" style="margin-top:12px; font-size:13px; font-weight:600; text-align:center; color:#374151;"></p>
+        </div>
+      </section>
+
+      <!-- TAB 3: STUDENT AI (WORKING LIKE CHATGPT / GEMINI) -->
+      <section id="tab-studentai" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>🤖 Student AI (Study & Code Assistant)</span>
+            <button class="btn btn-sm btn-outline" onclick="toggleApiKeyBox()">API Key</button>
+          </div>
+
+          <div id="apiKeyBox" class="hidden" style="background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:10px;">
+            <label style="font-size:12px; font-weight:600;">Optional: Paste Gemini API Key for Live Web AI</label>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border);" />
+              <button class="btn btn-sm" onclick="saveGeminiKey()">Save</button>
+            </div>
+          </div>
+
+          <div class="chat-box" id="chatBox">
+            <div class="msg ai">Hello! I am <b>Student AI</b>. Ask me anything about B.Tech subjects, Python/Java code, exam notes, formulas, or study plans!</div>
+          </div>
+
+          <div class="chat-input-row">
+            <input type="text" id="aiPromptInput" placeholder="Ask Student AI anything..." onkeypress="if(event.key==='Enter') sendToStudentAI()" />
+            <button class="btn btn-sm" onclick="sendToStudentAI()">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CERTIFICATES & IDS VAULT -->
+      <section id="tab-vault" class="hidden">
+        <div class="card">
+          <div class="card-title">🗂️ Student Certificates & ID Cards</div>
+          <div class="input-group">
+            <label>Document Title (e.g. 10th Memo, Inter Memo, Aadhar, College ID)</label>
+            <input type="text" id="docTitleInput" placeholder="Enter Document Name" />
+          </div>
+          <div class="input-group">
+            <label>Select Photo / Certificate Image</label>
+            <input type="file" id="docFileInput" accept="image/*" />
+          </div>
+          <button class="btn" onclick="uploadStudentDoc()">Save to Vault</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Saved Documents</div>
+          <div id="docListContainer">
+            <p style="font-size:13px; color:var(--muted);">No certificates or IDs uploaded yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EXTRA STUDENT TOOLS (CGPA CALCULATOR & EXAM COUNTDOWN) -->
+      <section id="tab-tools" class="hidden">
+        <div class="card">
+          <div class="card-title">🎓 SGPA / CGPA Calculator</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <input type="number" id="prevCgpa" step="0.01" placeholder="Current CGPA (e.g. 7.1)" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
+            <input type="number" id="completedSems" placeholder="Completed Sems (e.g. 3)" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
+            <input type="number" id="targetCgpa" step="0.01" placeholder="Target CGPA (e.g. 7.8)" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
+            <button class="btn btn-sm" onclick="calculateTargetSgpa()">Calculate</button>
+          </div>
+          <p id="cgpaResult" style="font-size:13px; font-weight:600; color:var(--primary);"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⏳ Exam Countdown Reminder</div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input type="text" id="examNameInput" placeholder="Exam Name (e.g. Sem Exams)" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border);" />
+            <input type="date" id="examDateInput" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
+          </div>
+          <button class="btn btn-sm" onclick="saveExamDate()">Set Countdown</button>
+          <p id="examCountdownText" style="margin-top:10px; font-size:14px; font-weight:700; color:var(--green);"></p>
+        </div>
+      </section>
+
+      <!-- TAB 6: PROFILE & EDIT SCHOOL/INTER/B.TECH -->
+      <section id="tab-profile" class="hidden">
+        <div class="card">
+          <div class="card-title">👤 Edit Student & Education Details</div>
+          <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="editName" />
+          </div>
+          <div class="input-group">
+            <label>School (10th) Details</label>
+            <input type="text" id="editSchool" />
+          </div>
+          <div class="input-group">
+            <label>Intermediate (12th) Details</label>
+            <input type="text" id="editInter" />
+          </div>
+          <div class="input-group">
+            <label>B.Tech Details</label>
+            <input type="text" id="editBtech" />
+          </div>
+          <button class="btn" onclick="updateProfileDetails()">Update Details</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div id="docModal" class="modal hidden" onclick="this.classList.add('hidden')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="modalDocTitle" style="margin-bottom:10px;">Document</h3>
+      <img id="modalDocImg" style="width:100%; border-radius:12px;" />
+      <button class="btn" style="margin-top:12px;" onclick="document.getElementById('docModal').classList.add('hidden')">Close</button>
+    </div>
   </div>
 
   <script>
-    let userData = JSON.parse(localStorage.getItem('student_user')) || {
-      id: '71253014', name: 'Arun', age: '20', dob: '2006-05-15', track: 'B.Tech', pass: '1234', photo: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+    // ==================== STATE & AUTO-LOGIN ====================
+    let generatedOTP = "";
+    let currentTab = "home";
+    let viewDate = new Date();
+
+    window.onload = function () {
+      const isLoggedIn = localStorage.getItem("student_logged_in");
+      const userData = JSON.parse(localStorage.getItem("student_user") || "null");
+
+      if (isLoggedIn === "true" && userData) {
+        if (!userData.educationSaved) {
+          showScreen("eduSetupSection");
+        } else {
+          loadDashboardData();
+          showScreen("mainAppSection");
+        }
+      } else {
+        showScreen("authSection");
+      }
     };
 
     function showScreen(id) {
-      ['screenWelcome', 'screenRegister', 'screenGeneratedId', 'screenLogin', 'screenApp'].forEach(s => document.getElementById(s).classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
+      ["authSection", "eduSetupSection", "mainAppSection"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
     }
 
-    function completeRegistration() {
-      const name = document.getElementById('regName').value.trim() || 'Arun';
-      const pass = document.getElementById('regPass').value;
-      const confirm = document.getElementById('regConfirm').value;
-      if (!pass || pass !== confirm) { alert('Passwords do not match!'); return; }
-      const randomId = Math.floor(10000000 + Math.random() * 90000000).toString();
-      userData = {
-        id: randomId,
-        name: name,
-        age: document.getElementById('regAge').value || '19',
-        dob: document.getElementById('regDob').value || '2007-01-01',
-        track: document.getElementById('regTrack').value,
-        pass: pass,
-        photo: userData.photo
-      };
-      localStorage.setItem('student_user', JSON.stringify(userData));
-      document.getElementById('generatedIdBox').innerText = randomId;
-      playAppleChime();
-      showScreen('screenGeneratedId');
-    }
+    // ==================== AUTH LOGIC ====================
+    function switchAuthMode(mode) {
+      document.getElementById("authError").classList.add("hidden");
+      document.getElementById("authSuccess").classList.add("hidden");
+      document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("registerForm").classList.add("hidden");
+      document.getElementById("forgotForm").classList.add("hidden");
 
-    function copyIdAndGoLogin() {
-      navigator.clipboard?.writeText(userData.id);
-      document.getElementById('loginId').value = userData.id;
-      showScreen('screenLogin');
-    }
-
-    function loginUser() {
-      const enteredId = document.getElementById('loginId').value.trim();
-      const enteredPass = document.getElementById('loginPass').value;
-      if (enteredId === userData.id && enteredPass === userData.pass) {
-        loadDashboard();
-        showScreen('screenApp');
-        triggerNotification('Welcome back, ' + userData.name + '!');
-      } else {
-        alert('Invalid ID or Password! Use ID: ' + userData.id);
+      if (mode === "login") {
+        document.getElementById("loginForm").classList.remove("hidden");
+        document.getElementById("authSubtitle").innerText = "Sign in to your learning workspace";
+      } else if (mode === "register") {
+        document.getElementById("registerForm").classList.remove("hidden");
+        document.getElementById("authSubtitle").innerText = "Create your new student account";
+      } else if (mode === "forgot") {
+        document.getElementById("forgotForm").classList.remove("hidden");
+        document.getElementById("otpStep1").classList.remove("hidden");
+        document.getElementById("otpStep2").classList.add("hidden");
+        document.getElementById("otpStep3").classList.add("hidden");
+        document.getElementById("authSubtitle").innerText = "Reset password via Phone OTP";
       }
     }
 
-    function loadDashboard() {
-      document.getElementById('dashName').innerText = userData.name;
-      document.getElementById('dashTrack').innerText = userData.track;
-      document.getElementById('headerIdBadge').innerText = 'ID: ' + userData.id;
-      document.getElementById('profIdDisplay').innerText = 'Student ID: ' + userData.id;
-      document.getElementById('editName').value = userData.name;
-      document.getElementById('editAge').value = userData.age;
-      document.getElementById('editDob').value = userData.dob;
-      document.getElementById('profImg').src = userData.photo;
+    function showAuthMsg(msg, isError = true) {
+      const errEl = document.getElementById("authError");
+      const sucEl = document.getElementById("authSuccess");
+      errEl.classList.add("hidden");
+      sucEl.classList.add("hidden");
+      if (isError) {
+        errEl.innerText = msg;
+        errEl.classList.remove("hidden");
+      } else {
+        sucEl.innerText = msg;
+        sucEl.classList.remove("hidden");
+      }
     }
 
-    function toggleDrawer(open) {
-      document.getElementById('profileDrawer').classList.toggle('open', open);
-      document.getElementById('drawerOverlay').classList.toggle('hidden', !open);
-    }
+    function handleRegister(e) {
+      e.preventDefault();
+      const identifier = document.getElementById("regIdentifier").value.trim();
+      const pass = document.getElementById("regPassword").value;
+      const confirmPass = document.getElementById("regConfirmPassword").value;
 
-    function updatePhoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        userData.photo = reader.result;
-        document.getElementById('profImg').src = userData.photo;
+      if (pass !== confirmPass) {
+        return showAuthMsg("Passwords do not match!");
+      }
+      const studentId = Math.floor(10000000 + Math.random() * 90000000).toString();
+      const userObj = {
+        studentId,
+        identifier,
+        password: pass,
+        educationSaved: false,
+        name: "Student",
+        school: "",
+        inter: "",
+        btech: ""
       };
-      reader.readAsDataURL(file);
+      localStorage.setItem("student_user", JSON.stringify(userObj));
+      localStorage.setItem("student_logged_in", "true");
+      showScreen("eduSetupSection");
     }
 
-    function saveProfile() {
-      userData.name = document.getElementById('editName').value || userData.name;
-      userData.age = document.getElementById('editAge').value || userData.age;
-      userData.dob = document.getElementById('editDob').value || userData.dob;
-      localStorage.setItem('student_user', JSON.stringify(userData));
-      loadDashboard();
-      toggleDrawer(false);
-      triggerNotification('Profile updated successfully!');
+    function handleLogin(e) {
+      e.preventDefault();
+      const idInput = document.getElementById("loginIdentifier").value.trim();
+      const passInput = document.getElementById("loginPassword").value;
+      const savedUser = JSON.parse(localStorage.getItem("student_user") || "null");
+
+      if (!savedUser) {
+        return showAuthMsg("No account found. Please create an account first.");
+      }
+      if ((idInput === savedUser.identifier || idInput === savedUser.studentId) && passInput === savedUser.password) {
+        localStorage.setItem("student_logged_in", "true");
+        if (!savedUser.educationSaved) {
+          showScreen("eduSetupSection");
+        } else {
+          loadDashboardData();
+          showScreen("mainAppSection");
+        }
+      } else {
+        showAuthMsg("Invalid ID/Phone/Email or Password!");
+      }
+    }
+
+    // Forgot Password -> OTP Verification -> New Password
+    function sendOTP() {
+      const phone = document.getElementById("forgotPhone").value.trim();
+      if (phone.length < 10) return showAuthMsg("Enter a valid 10-digit phone number.");
+      generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+      alert("SMS Verification OTP: " + generatedOTP);
+      showAuthMsg("OTP sent to " + phone + " (Code: " + generatedOTP + ")", false);
+      document.getElementById("otpStep1").classList.add("hidden");
+      document.getElementById("otpStep2").classList.remove("hidden");
+    }
+
+    function verifyOTP() {
+      const entered = document.getElementById("otpInput").value.trim();
+      if (entered === generatedOTP) {
+        showAuthMsg("OTP Verified! Set your new password.", false);
+        document.getElementById("otpStep2").classList.add("hidden");
+        document.getElementById("otpStep3").classList.remove("hidden");
+      } else {
+        showAuthMsg("Wrong OTP. Please try again.");
+      }
+    }
+
+    function resetPassword() {
+      const newPass = document.getElementById("newResetPassword").value;
+      if (!newPass) return showAuthMsg("Enter a new password.");
+      let savedUser = JSON.parse(localStorage.getItem("student_user") || "null");
+      if (savedUser) {
+        savedUser.password = newPass;
+        localStorage.setItem("student_user", JSON.stringify(savedUser));
+      }
+      switchAuthMode("login");
+      showAuthMsg("Password updated successfully! Please Sign In.", false);
     }
 
     function logoutUser() {
+      localStorage.setItem("student_logged_in", "false");
       toggleDrawer(false);
-      showScreen('screenWelcome');
+      showScreen("authSection");
     }
 
-    function switchTab(tabId) {
-      ['tabHome', 'tabAttendance', 'tabSchedule', 'tabSiri'].forEach(t => document.getElementById(t).classList.add('hidden'));
-      document.getElementById(tabId).classList.remove('hidden');
+    // ==================== EDUCATION DETAILS (ALWAYS VISIBLE) ====================
+    function saveEducationDetails(e) {
+      e.preventDefault();
+      let user = JSON.parse(localStorage.getItem("student_user"));
+      user.name = document.getElementById("setupName").value.trim();
+      user.school = document.getElementById("setupSchool").value.trim();
+      user.inter = document.getElementById("setupInter").value.trim();
+      user.btech = document.getElementById("setupBtech").value.trim();
+      user.educationSaved = true;
+      localStorage.setItem("student_user", JSON.stringify(user));
+      loadDashboardData();
+      showScreen("mainAppSection");
     }
 
-    function markAttendance(status) {
-      document.getElementById('dashAttStatus').innerText = status;
-      triggerNotification('Attendance marked as ' + status);
-      switchTab('tabHome');
+    function loadDashboardData() {
+      const user = JSON.parse(localStorage.getItem("student_user"));
+      if (!user) return;
+      document.getElementById("headerStudentId").innerText = "ID: " + user.studentId;
+      document.getElementById("drawerName").innerText = user.name;
+      document.getElementById("drawerId").innerText = "ID: " + user.studentId;
+      document.getElementById("dashStudentName").innerText = user.name;
+
+      document.getElementById("cardBtech").innerText = user.btech || "Not Set";
+      document.getElementById("cardInter").innerText = user.inter || "Not Set";
+      document.getElementById("cardSchool").innerText = user.school || "Not Set";
+
+      document.getElementById("editName").value = user.name;
+      document.getElementById("editSchool").value = user.school;
+      document.getElementById("editInter").value = user.inter;
+      document.getElementById("editBtech").value = user.btech;
+
+      renderCalendar();
+      renderDocs();
+      loadExamCountdown();
     }
 
-    // Apple-style Pleasant Chime Sound via Web Audio API
-    function playAppleChime() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = [587.33, 880]; // D5 -> A5 crystal chime
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
-          gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.6);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.14);
-          osc.stop(ctx.currentTime + i * 0.14 + 0.65);
-        });
-      } catch (e) {}
+    function updateProfileDetails() {
+      let user = JSON.parse(localStorage.getItem("student_user"));
+      user.name = document.getElementById("editName").value.trim();
+      user.school = document.getElementById("editSchool").value.trim();
+      user.inter = document.getElementById("editInter").value.trim();
+      user.btech = document.getElementById("editBtech").value.trim();
+      localStorage.setItem("student_user", JSON.stringify(user));
+      loadDashboardData();
+      alert("Education details updated!");
+      navigateTab("home");
     }
 
-    function triggerNotification(msg) {
-      playAppleChime();
-      const banner = document.getElementById('iosBanner');
-      document.getElementById('bannerText').innerText = msg;
-      banner.classList.add('show');
-      setTimeout(() => banner.classList.remove('show'), 3500);
+    // ==================== DRAWER & FLOATING PILL SWIPE NAVIGATION ====================
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerOverlay").classList.toggle("open", open);
     }
 
-    // Siri Voice Assistant (Speech-to-Text + Female Voice TTS)
-    function speakSiri(text) {
-      document.getElementById('siriReply').innerText = text;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        const voices = window.speechSynthesis.getVoices();
-        const femaleVoice = voices.find(v => /female|samantha|google uk english female|zira/i.test(v.name));
-        if (femaleVoice) utter.voice = femaleVoice;
-        utter.pitch = 1.1; utter.rate = 1.0;
-        window.speechSynthesis.speak(utter);
+    function navigateTab(tabName) {
+      currentTab = tabName;
+      toggleDrawer(false);
+      ["home", "attendance", "studentai", "vault", "tools", "profile"].forEach(t => {
+        document.getElementById("tab-" + t).classList.add("hidden");
+      });
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+
+      document.querySelectorAll(".drawer-item").forEach(el => {
+        el.classList.toggle("active", el.getAttribute("data-nav") === tabName);
+      });
+
+      // Update Floating Pill Animation
+      const pillTabs = ["home", "attendance", "studentai"];
+      const idx = pillTabs.indexOf(tabName);
+      const slider = document.getElementById("pillSlider");
+      document.querySelectorAll(".pill-tab").forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+      if (idx >= 0) {
+        slider.style.transform = `translateX(${idx * 100}%)`;
       }
     }
 
-    function generateStudyAnswer(q) {
-      const query = q.toLowerCase();
-      if (query.includes('attendance')) return 'Your current attendance status is ' + document.getElementById('dashAttStatus').innerText + '. You can mark it anytime in the Attendance tab.';
-      if (query.includes('newton')) return 'Newton\'s second law states that Force equals Mass times Acceleration, written as F equals m a.';
-      if (query.includes('photosynthesis')) return 'Photosynthesis is the process by which green plants convert sunlight, water, and carbon dioxide into glucose and oxygen.';
-      if (query.includes('schedule') || query.includes('class')) return 'Your next class is Mathematics at 9:00 AM in Room 204, followed by Computer Science Lab at 11:00 AM.';
-      return 'Here is a quick explanation for "' + q + '": Break the concept into core definitions, key formulas, and one real-world example. Would you like me to quiz you on this topic?';
+    // Touch Swipe Gesture between Home <-> Attendance <-> Student AI
+    let touchStartX = 0;
+    document.getElementById("swipeArea").addEventListener("touchstart", e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.getElementById("swipeArea").addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      const order = ["home", "attendance", "studentai"];
+      const idx = order.indexOf(currentTab);
+      if (idx === -1) return;
+      if (diff < -65 && idx < order.length - 1) navigateTab(order[idx + 1]);
+      if (diff > 65 && idx > 0) navigateTab(order[idx - 1]);
+    }, { passive: true });
+
+    // ==================== CALENDAR ATTENDANCE & GRAPH ====================
+    function changeMonth(delta) {
+      viewDate.setMonth(viewDate.getMonth() + delta);
+      renderCalendar();
     }
 
-    function startSiriVoice() {
-      const orb = document.getElementById('siriOrb');
-      const status = document.getElementById('siriStatus');
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        status.innerText = 'Voice mic not supported on this WebView — use text box below';
+    function renderCalendar() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById("calMonthYear").innerText = `${monthNames[month]} ${year}`;
+
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d => {
+        grid.innerHTML += `<div class="cal-day-name">${d}</div>`;
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const attData = JSON.parse(localStorage.getItem("student_attendance") || "{}");
+
+      for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${year}-${month + 1}-${day}`;
+        const status = attData[key] || "";
+        let cls = "cal-cell";
+        let mark = "";
+        if (status === "P") { cls += " present"; mark = "✔️"; }
+        if (status === "A") { cls += " absent"; mark = "❌"; }
+
+        grid.innerHTML += `
+          <div class="${cls}" onclick="toggleDayAttendance('${key}')">
+            <span>${day}</span>
+            <span class="cal-mark">${mark}</span>
+          </div>`;
+      }
+      updateAttendanceGraph(attData);
+    }
+
+    function toggleDayAttendance(key) {
+      let attData = JSON.parse(localStorage.getItem("student_attendance") || "{}");
+      if (!attData[key]) attData[key] = "P";
+      else if (attData[key] === "P") attData[key] = "A";
+      else delete attData[key];
+      localStorage.setItem("student_attendance", JSON.stringify(attData));
+      renderCalendar();
+    }
+
+    function updateAttendanceGraph(attData) {
+      const vals = Object.values(attData);
+      const present = vals.filter(v => v === "P").length;
+      const absent = vals.filter(v => v === "A").length;
+      const total = present + absent;
+      const percent = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      document.getElementById("homeAttPercent").innerText = percent + "%";
+      document.getElementById("homeAttPercent").style.color = percent >= 75 ? "var(--green)" : "var(--red)";
+      document.getElementById("attRatioBadge").innerText = `${present}/${total} Days`;
+
+      document.getElementById("gPresentVal").innerText = present;
+      document.getElementById("gAbsentVal").innerText = absent;
+      document.getElementById("gPercentVal").innerText = percent + "%";
+
+      const maxVal = Math.max(total, 1);
+      document.getElementById("gPresentBar").style.height = Math.max((present / maxVal) * 100, 8) + "%";
+      document.getElementById("gAbsentBar").style.height = Math.max((absent / maxVal) * 100, 8) + "%";
+      document.getElementById("gPercentBar").style.height = Math.max(percent, 8) + "%";
+
+      const adviceEl = document.getElementById("bunkAdvice");
+      if (total === 0) {
+        adviceEl.innerText = "Tap calendar dates above to start tracking your attendance.";
+      } else if (percent >= 75) {
+        const canBunk = Math.floor((present - 0.75 * total) / 0.75);
+        adviceEl.innerText = `Safe Zone! You have ${percent}%. You can bunk ${Math.max(0, canBunk)} more classes.`;
+      } else {
+        const need = Math.ceil((0.75 * total - present) / 0.25);
+        adviceEl.innerText = `Warning! Below 75%. Attend next ${need} classes continuously to reach 75%.`;
+      }
+    }
+
+    // ==================== STUDENT AI (CHATGPT / GEMINI STYLE) ====================
+    function toggleApiKeyBox() {
+      document.getElementById("apiKeyBox").classList.toggle("hidden");
+      document.getElementById("geminiApiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+    }
+
+    function saveGeminiKey() {
+      const key = document.getElementById("geminiApiKeyInput").value.trim();
+      localStorage.setItem("gemini_api_key", key);
+      document.getElementById("apiKeyBox").classList.add("hidden");
+      alert("Gemini API Key saved!");
+    }
+
+    async function sendToStudentAI() {
+      const input = document.getElementById("aiPromptInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chatBox = document.getElementById("chatBox");
+      chatBox.innerHTML += `<div class="msg user">${text}</div>`;
+      input.value = "";
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const loadingId = "ai-load-" + Date.now();
+      chatBox.innerHTML += `<div class="msg ai" id="${loadingId}">Thinking...</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const apiKey = localStorage.getItem("gemini_api_key");
+      if (apiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
+          });
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Could not fetch response. Check API key.";
+          document.getElementById(loadingId).innerText = reply;
+        } catch (err) {
+          document.getElementById(loadingId).innerText = "Network error while contacting Student AI.";
+        }
+      } else {
+        setTimeout(() => {
+          document.getElementById(loadingId).innerText = generateSmartOfflineReply(text);
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }, 450);
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function generateSmartOfflineReply(q) {
+      const query = q.toLowerCase();
+      if (query.includes("attendance") || query.includes("75")) {
+        return "To maintain 75% attendance:\nFormula: (Present Classes / Total Classes) × 100.\nCheck your Calendar Attendance tab to see exact classes needed!";
+      }
+      if (query.includes("cgpa") || query.includes("sgpa")) {
+        return "CGPA Formula:\nCGPA = Sum of (Credit × Grade Point) / Total Credits.\nUse the CGPA Calculator in the menu to find your target SGPA.";
+      }
+      if (query.includes("python") || query.includes("java") || query.includes("code")) {
+        return "Here is a quick tip for coding exams:\n1. Always write clean function definitions.\n2. Mention time & space complexity (e.g., O(n log n)).\n(Tip: Click 'API Key' at the top right to connect your free Gemini API key for full live code generation!)";
+      }
+      return `Student AI Answer for "${q}":\n• Break the topic into definitions, formulas, and a neat diagram for university exams.\n• Tip: Tap 'API Key' above and paste your free Google Gemini API key to unlock unlimited live answers like ChatGPT & Gemini!`;
+    }
+
+    // ==================== CERTIFICATES & IDS VAULT ====================
+    function uploadStudentDoc() {
+      const title = document.getElementById("docTitleInput").value.trim();
+      const fileInput = document.getElementById("docFileInput");
+      if (!title || !fileInput.files[0]) return alert("Enter document name and select an image!");
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        let docs = JSON.parse(localStorage.getItem("student_docs") || "[]");
+        docs.push({ id: Date.now(), title, img: e.target.result });
+        localStorage.setItem("student_docs", JSON.stringify(docs));
+        document.getElementById("docTitleInput").value = "";
+        fileInput.value = "";
+        renderDocs();
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function renderDocs() {
+      const docs = JSON.parse(localStorage.getItem("student_docs") || "[]");
+      const container = document.getElementById("docListContainer");
+      if (docs.length === 0) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--muted);">No certificates or IDs uploaded yet.</p>`;
         return;
       }
-      const rec = new SpeechRec();
-      rec.lang = 'en-IN';
-      orb.classList.add('listening');
-      status.innerText = 'Listening... Speak your doubt';
-      rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        status.innerText = 'You asked: "' + transcript + '"';
-        speakSiri(generateStudyAnswer(transcript));
-      };
-      rec.onerror = () => { status.innerText = 'Tap Orb to Speak again'; };
-      rec.onend = () => { orb.classList.remove('listening'); };
-      rec.start();
+      container.innerHTML = docs.map(d => `
+        <div class="doc-item">
+          <div style="display:flex; align-items:center;">
+            <img src="${d.img}" class="doc-thumb" />
+            <strong style="font-size:14px;">${d.title}</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="viewDoc(${d.id})">View</button>
+            <button class="btn btn-sm" style="background:var(--red);" onclick="deleteDoc(${d.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function askSiriText() {
-      const input = document.getElementById('siriTextInput');
-      if (!input.value.trim()) return;
-      speakSiri(generateStudyAnswer(input.value.trim()));
-      input.value = '';
+    function viewDoc(id) {
+      const docs = JSON.parse(localStorage.getItem("student_docs") || "[]");
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      document.getElementById("modalDocTitle").innerText = doc.title;
+      document.getElementById("modalDocImg").src = doc.img;
+      document.getElementById("docModal").classList.remove("hidden");
+    }
+
+    function deleteDoc(id) {
+      let docs = JSON.parse(localStorage.getItem("student_docs") || "[]").filter(d => d.id !== id);
+      localStorage.setItem("student_docs", JSON.stringify(docs));
+      renderDocs();
+    }
+
+    // ==================== EXTRA STUDENT TOOLS ====================
+    function calculateTargetSgpa() {
+      const curr = parseFloat(document.getElementById("prevCgpa").value);
+      const sems = parseInt(document.getElementById("completedSems").value);
+      const target = parseFloat(document.getElementById("targetCgpa").value);
+      if (isNaN(curr) || isNaN(sems) || isNaN(target)) return;
+      const req = ((target * (sems + 1)) - (curr * sems)).toFixed(2);
+      document.getElementById("cgpaResult").innerText = req > 10
+        ? `Target needs ${req} SGPA (Above 10.0 - aim for 9.5+ across remaining sems!)`
+        : `You need ${req} SGPA in your next semester to reach ${target} CGPA.`;
+    }
+
+    function saveExamDate() {
+      const name = document.getElementById("examNameInput").value.trim() || "Upcoming Exam";
+      const date = document.getElementById("examDateInput").value;
+      if (!date) return;
+      localStorage.setItem("student_exam", JSON.stringify({ name, date }));
+      loadExamCountdown();
+    }
+
+    function loadExamCountdown() {
+      const exam = JSON.parse(localStorage.getItem("student_exam") || "null");
+      if (!exam) return;
+      const diff = Math.ceil((new Date(exam.date) - new Date()) / (1000 * 60 * 60 * 24));
+      const label = diff >= 0 ? `${diff} Days Left` : "Exam Completed";
+      document.getElementById("homeExamDays").innerText = label;
+      document.getElementById("examCountdownText").innerText = `${exam.name}: ${label} (${exam.date})`;
     }
   </script>
 </body>
