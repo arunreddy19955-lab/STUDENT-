@@ -30,9 +30,9 @@ jobs:
           cp index.html extracted/STUDENT_LMS_Android/app/src/main/assets/index.html
           cp ic_launcher.jpg extracted/STUDENT_LMS_Android/app/src/main/assets/ic_launcher.jpg
 
-          # Replace Phone Home Screen App Icon with ic_launcher.jpg
+          # Replace Phone Home Screen App Icon using pre-installed ImageMagick
           rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-anydpi-v26
-          python3 -c "from PIL import Image; img = Image.open('ic_launcher.jpg').convert('RGBA').resize((512, 512)); img.save('ic_launcher_fixed.png')"
+          convert ic_launcher.jpg -resize 512x512! PNG32:ic_launcher_fixed.png
           for dir in extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-*; do
             if [ -d "$dir" ]; then
               rm -f "$dir"/ic_launcher*
