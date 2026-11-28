@@ -30,8 +30,10 @@ jobs:
           cp index.html extracted/STUDENT_LMS_Android/app/src/main/assets/index.html
           cp ic_launcher.jpg extracted/STUDENT_LMS_Android/app/src/main/assets/ic_launcher.jpg
 
-          # Convert ic_launcher.jpg to PNG using built-in Java (no external tools needed)
+          # Convert ic_launcher.jpg to PNG using built-in Java
           cat << 'EOF' > ConvertIcon.java
+          import java.awt.Color;
+          import java.awt.Graphics2D;
           import java.awt.Image;
           import java.awt.image.BufferedImage;
           import java.io.File;
@@ -42,21 +44,33 @@ jobs:
                   BufferedImage src = ImageIO.read(new File("ic_launcher.jpg"));
                   Image scaled = src.getScaledInstance(512, 512, Image.SCALE_SMOOTH);
                   BufferedImage out = new BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB);
-                  out.getGraphics().drawImage(scaled, 0, 0, null);
+                  Graphics2D g = out.createGraphics();
+                  g.setColor(Color.WHITE);
+                  g.fillRect(0, 0, 512, 512);
+                  g.drawImage(scaled, 0, 0, null);
+                  g.dispose();
                   ImageIO.write(out, "png", new File("ic_launcher_fixed.png"));
               }
           }
           EOF
           javac ConvertIcon.java && java ConvertIcon
 
+          # Replace all adaptive and legacy launcher icons across mipmap and drawable
           rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-anydpi-v26
+          rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/drawable-v24/ic_launcher*
+          rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/drawable/ic_launcher*
+
           for dir in extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-*; do
             if [ -d "$dir" ]; then
               rm -f "$dir"/ic_launcher*
               cp ic_launcher_fixed.png "$dir/ic_launcher.png"
               cp ic_launcher_fixed.png "$dir/ic_launcher_round.png"
+              cp ic_launcher_fixed.png "$dir/ic_launcher_foreground.png"
             fi
           done
+
+          sed -i 's/android:icon="[^"]*"/android:icon="@mipmap\/ic_launcher"/g' extracted/STUDENT_LMS_Android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:roundIcon="[^"]*"/android:roundIcon="@mipmap\/ic_launcher_round"/g' extracted/STUDENT_LMS_Android/app/src/main/AndroidManifest.xml
 
           sed -i 's/android {/android {\n    compileOptions {\n        sourceCompatibility = org.gradle.api.JavaVersion.VERSION_17\n        targetCompatibility = org.gradle.api.JavaVersion.VERSION_17\n    }/g' extracted/STUDENT_LMS_Android/app/build.gradle.kts
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' extracted/STUDENT_LMS_Android/app/src/main/AndroidManifest.xml
@@ -70,19 +84,16 @@ jobs:
           import android.graphics.Color
           import android.net.Uri
           import android.os.Bundle
+          import android.view.View
           import android.webkit.PermissionRequest
           import android.webkit.ValueCallback
           import android.webkit.WebChromeClient
           import android.webkit.WebView
           import android.webkit.WebViewClient
           import androidx.activity.ComponentActivity
-          import androidx.activity.SystemBarStyle
-          import androidx.activity.enableEdgeToEdge
           import androidx.activity.result.contract.ActivityResultContracts
           import androidx.core.app.ActivityCompat
           import androidx.core.content.ContextCompat
-          import androidx.core.view.ViewCompat
-          import androidx.core.view.WindowInsetsCompat
 
           class MainActivity : ComponentActivity() {
               private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -96,29 +107,22 @@ jobs:
               }
 
               override fun onCreate(savedInstanceState: Bundle?) {
-                  enableEdgeToEdge(
-                      statusBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
-                      navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE)
-                  )
                   super.onCreate(savedInstanceState)
+                  window.statusBarColor = Color.WHITE
+                  window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
                   if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                       ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 1)
                   }
 
                   val webView = WebView(this)
+                  webView.fitsSystemWindows = true
                   webView.setBackgroundColor(Color.parseColor("#F4F6FB"))
                   webView.settings.javaScriptEnabled = true
                   webView.settings.domStorageEnabled = true
                   webView.settings.allowFileAccess = true
                   webView.settings.mediaPlaybackRequiresUserGesture = false
                   webView.webViewClient = WebViewClient()
-
-                  ViewCompat.setOnApplyWindowInsetsListener(webView) { view, windowInsets ->
-                      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-                      view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
-                      WindowInsetsCompat.CONSUMED
-                  }
 
                   webView.webChromeClient = object : WebChromeClient() {
                       override fun onPermissionRequest(request: PermissionRequest) {
