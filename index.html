@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STUDENT - iOS LMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body { background: #F2F2F7; color: #1C1C1E; overflow-x: hidden; }
+    .glass {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    }
+    .ios-blue { background: linear-gradient(135deg, #007AFF 0%, #0055FF 100%); }
+    .ios-input {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #E5E5EA;
+      border-radius: 14px;
+      padding: 14px 16px;
+      width: 100%;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .ios-input:focus { border-color: #007AFF; }
+    .ios-btn {
+      background: linear-gradient(135deg, #007AFF 0%, #0055FF 100%);
+      color: #fff;
+      border-radius: 16px;
+      font-weight: 600;
+      padding: 15px;
+      width: 100%;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.28);
+      transition: transform 0.15s;
+    }
+    .ios-btn:active { transform: scale(0.97); }
+    .drawer { transform: translateX(-105%); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .drawer.open { transform: translateX(0); }
+    .siri-orb {
+      width: 130px; height: 130px; border-radius: 50%;
+      background: conic-gradient(from 0deg, #00F2FE, #4FACFE, #A18CD1, #FBC2EB, #00F2FE);
+      box-shadow: 0 0 35px rgba(79, 172, 254, 0.65), inset 0 0 20px rgba(255,255,255,0.6);
+      animation: spinOrb 4s linear infinite;
+    }
+    .siri-orb.listening {
+      animation: spinOrb 1.2s linear infinite, pulseOrb 0.8s ease-in-out infinite alternate;
+      box-shadow: 0 0 55px rgba(0, 242, 254, 0.95);
+    }
+    @keyframes spinOrb { 100% { transform: rotate(360deg); } }
+    @keyframes pulseOrb { 0% { scale: 0.95; } 100% { scale: 1.15; } }
+    .banner-toast {
+      transform: translateY(-130%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .banner-toast.show { transform: translateY(0); }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- iOS Notification Banner Popup -->
+  <div id="iosBanner" class="banner-toast fixed top-3 left-3 right-3 z-50 glass rounded-2xl p-4 flex items-center gap-3 shadow-xl">
+    <div class="w-10 h-10 rounded-xl ios-blue flex items-center justify-center text-white shrink-0">
+      <i class="fa-solid fa-graduation-cap"></i>
+    </div>
+    <div class="flex-1 min-w-0">
+      <div class="flex justify-between items-center">
+        <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">STUDENT ALERT</span>
+        <span class="text-[11px] text-gray-400">now</span>
+      </div>
+      <p id="bannerText" class="text-sm font-medium text-gray-800 truncate">Class starts in 1 hour!</p>
+    </div>
+  </div>
+
+  <!-- 1. WELCOME SCREEN -->
+  <div id="screenWelcome" class="min-h-screen flex flex-col justify-between p-6">
+    <div class="flex-1 flex flex-col justify-center items-center text-center">
+      <div class="w-28 h-28 rounded-[28px] ios-blue flex items-center justify-center shadow-xl mb-6 relative">
+        <i class="fa-solid fa-graduation-cap text-white text-5xl"></i>
+        <i class="fa-solid fa-sparkles text-cyan-200 text-base absolute top-4 right-4"></i>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight">STUDENT</h1>
+      <p class="text-gray-500 mt-1 text-sm">Learning made organized</p>
+    </div>
+    <div class="space-y-3 pb-4">
+      <button onclick="showScreen('screenRegister')" class="ios-btn text-base">Register / Sign Up</button>
+      <button onclick="showScreen('screenLogin')" class="w-full glass py-4 rounded-2xl font-semibold text-[#007AFF] text-base">Sign In</button>
+    </div>
+  </div>
+
+  <!-- 2. REGISTRATION SCREEN -->
+  <div id="screenRegister" class="hidden min-h-screen p-6 flex flex-col">
+    <div class="flex items-center gap-3 mb-5">
+      <button onclick="showScreen('screenWelcome')" class="w-10 h-10 glass rounded-full flex items-center justify-center text-blue-600">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h2 class="text-2xl font-bold">Registration</h2>
+    </div>
+    <div class="space-y-3.5 flex-1">
+      <select id="regTrack" class="ios-input font-medium">
+        <option value="B.Tech">B.Tech (Engineering)</option>
+        <option value="Intermediate">Intermediate (11th - 12th)</option>
+        <option value="School">School (1st - 10th)</option>
+      </select>
+      <input id="regCollege" type="text" placeholder="School / College Name" class="ios-input" />
+      <input id="regName" type="text" placeholder="Full Name (e.g. Arun)" class="ios-input" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="regAge" type="number" placeholder="Age" class="ios-input" />
+        <input id="regDob" type="date" class="ios-input text-gray-600" />
+      </div>
+      <input id="regContact" type="text" placeholder="Phone Number or Email ID" class="ios-input" />
+      <input id="regPass" type="password" placeholder="Create Password" class="ios-input" />
+      <input id="regConfirm" type="password" placeholder="Confirm Password" class="ios-input" />
+    </div>
+    <button onclick="completeRegistration()" class="ios-btn mt-5">Create Account & Get ID</button>
+  </div>
+
+  <!-- 3. GENERATED 8-DIGIT ID SCREEN -->
+  <div id="screenGeneratedId" class="hidden min-h-screen p-6 flex flex-col justify-center items-center text-center">
+    <div class="glass rounded-[30px] p-7 w-full max-w-sm space-y-5">
+      <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto text-3xl">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 class="text-xl font-bold">Account Created!</h3>
+      <p class="text-xs text-gray-500">Your unique 8-digit Student ID is generated. Save it for Sign In:</p>
+      <div id="generatedIdBox" class="bg-blue-50 border border-blue-200 rounded-2xl py-4 px-6 text-3xl font-mono font-extrabold tracking-widest text-[#007AFF]">
+        71253014
+      </div>
+      <button onclick="copyIdAndGoLogin()" class="ios-btn">Copy ID & Go to Sign In</button>
+    </div>
+  </div>
+
+  <!-- 4. SIGN IN SCREEN -->
+  <div id="screenLogin" class="hidden min-h-screen p-6 flex flex-col justify-between">
+    <div>
+      <button onclick="showScreen('screenWelcome')" class="w-10 h-10 glass rounded-full flex items-center justify-center text-blue-600 mb-6">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h2 class="text-3xl font-bold">Sign In</h2>
+      <p class="text-gray-500 text-sm mt-1">Enter your 8-digit Student ID & Password</p>
+      <div class="space-y-4 mt-8">
+        <input id="loginId" type="number" placeholder="Student ID (e.g. 71253014)" class="ios-input font-mono text-lg" />
+        <input id="loginPass" type="password" placeholder="Password" class="ios-input" />
+      </div>
+    </div>
+    <button onclick="loginUser()" class="ios-btn mb-4">Sign In</button>
+  </div>
+
+  <!-- 5. MAIN DASHBOARD (HOME + TABS) -->
+  <div id="screenApp" class="hidden min-h-screen pb-24">
+    <!-- Top Header with Left 3-Lines Hamburger -->
+    <div class="px-5 pt-5 pb-3 flex items-center justify-between">
+      <button onclick="toggleDrawer(true)" class="w-11 h-11 glass rounded-2xl flex items-center justify-center text-gray-800 text-lg">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="text-center">
+        <span class="font-extrabold text-[#007AFF] tracking-wide text-base">STUDENT</span>
+        <p id="headerIdBadge" class="text-[11px] text-gray-400 font-mono">ID: 71253014</p>
+      </div>
+      <button onclick="triggerNotification('Reminder: Class starts in 1 hour! Mark attendance on time.')" class="w-11 h-11 glass rounded-2xl flex items-center justify-center text-gray-800 relative">
+        <i class="fa-solid fa-bell"></i>
+        <span class="w-2.5 h-2.5 bg-red-500 rounded-full absolute top-2.5 right-2.5"></span>
+      </button>
+    </div>
+
+    <!-- HOME TAB -->
+    <div id="tabHome" class="px-5 space-y-4">
+      <div class="pt-1">
+        <h1 class="text-2xl font-bold">Hello, <span id="dashName">Arun</span> 👋</h1>
+        <p class="text-xs text-gray-500">Your learning overview</p>
+      </div>
+
+      <!-- Hero Banner -->
+      <div class="ios-blue rounded-[24px] p-5 text-white shadow-lg">
+        <p class="text-[11px] uppercase tracking-widest opacity-80 font-semibold">YOUR LEARNING SPACE</p>
+        <h2 id="dashTrack" class="text-2xl font-extrabold mt-1">B.Tech</h2>
+        <p class="text-xs opacity-90 mt-1">Stay on track. Learn every day.</p>
+      </div>
+
+      <!-- Attendance & Assignments -->
+      <div class="grid grid-cols-2 gap-3">
+        <div onclick="switchTab('tabAttendance')" class="glass rounded-2xl p-4">
+          <p class="text-xs text-gray-500">Attendance</p>
+          <p id="dashAttStatus" class="text-base font-bold mt-1 text-gray-900">Not marked</p>
+          <p class="text-[11px] text-blue-600 mt-1">Tap to mark →</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-gray-500">Assignments</p>
+          <p class="text-base font-bold mt-1 text-gray-900">2 Due Soon</p>
+          <p class="text-[11px] text-gray-400 mt-1">View tasks</p>
+        </div>
+      </div>
+
+      <!-- Quick Access -->
+      <div class="glass rounded-2xl p-4">
+        <p class="text-sm font-bold mb-3">Quick access</p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <button onclick="switchTab('tabAttendance')" class="p-3 rounded-xl bg-blue-50/70 text-[#007AFF]">
+            <i class="fa-solid fa-calendar-check text-xl mb-1"></i>
+            <p class="text-xs font-semibold">Attendance</p>
+          </button>
+          <button onclick="switchTab('tabSchedule')" class="p-3 rounded-xl bg-blue-50/70 text-[#007AFF]">
+            <i class="fa-solid fa-clock text-xl mb-1"></i>
+            <p class="text-xs font-semibold">Schedule</p>
+          </button>
+          <button onclick="switchTab('tabSiri')" class="p-3 rounded-xl bg-purple-50 text-purple-600">
+            <i class="fa-solid fa-microphone-lines text-xl mb-1"></i>
+            <p class="text-xs font-semibold">Siri AI</p>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE TAB -->
+    <div id="tabAttendance" class="hidden px-5 space-y-4">
+      <h2 class="text-xl font-bold pt-2">Daily Attendance</h2>
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <p class="text-sm text-gray-600">Mark today's status & get 1-hour pre/post class alerts:</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="markAttendance('Present ✅')" class="py-3.5 rounded-xl bg-green-500 text-white font-bold shadow">Present</button>
+          <button onclick="markAttendance('Absent ❌')" class="py-3.5 rounded-xl bg-red-500 text-white font-bold shadow">Absent</button>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold">Smart Class Reminders</h3>
+        <div class="flex items-center justify-between text-xs bg-white p-3 rounded-xl">
+          <span>⏰ 1 Hour Before School/College (08:00 AM)</span>
+          <span class="text-green-600 font-bold">ON</span>
+        </div>
+        <div class="flex items-center justify-between text-xs bg-white p-3 rounded-xl">
+          <span>🔔 After Class Summary Alert (04:30 PM)</span>
+          <span class="text-green-600 font-bold">ON</span>
+        </div>
+        <button onclick="triggerNotification('Custom Reminder: Revise today\'s lecture notes!')" class="w-full py-3 rounded-xl bg-blue-50 text-[#007AFF] text-xs font-bold">
+          Test Apple Chime Notification
+        </button>
+      </div>
+    </div>
+
+    <!-- SCHEDULE TAB -->
+    <div id="tabSchedule" class="hidden px-5 space-y-3">
+      <h2 class="text-xl font-bold pt-2">Today's Schedule</h2>
+      <div class="glass rounded-2xl p-4 flex justify-between items-center">
+        <div><p class="font-bold text-sm">Mathematics / Core Lab</p><p class="text-xs text-gray-500">09:00 AM - 10:30 AM</p></div>
+        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">Room 204</span>
+      </div>
+      <div class="glass rounded-2xl p-4 flex justify-between items-center">
+        <div><p class="font-bold text-sm">Computer Science & AI</p><p class="text-xs text-gray-500">11:00 AM - 12:30 PM</p></div>
+        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">Lab 1</span>
+      </div>
+    </div>
+
+    <!-- SIRI AI VOICE ASSISTANT TAB -->
+    <div id="tabSiri" class="hidden px-5 flex flex-col items-center text-center pt-4 space-y-5">
+      <div>
+        <h2 class="text-xl font-bold">Siri Study Assistant</h2>
+        <p class="text-xs text-gray-500">Tap the orb and ask any study doubt by voice</p>
+      </div>
+
+      <!-- Glowing Siri Waveform Orb -->
+      <button onclick="startSiriVoice()" class="my-3 relative flex items-center justify-center">
+        <div id="siriOrb" class="siri-orb flex items-center justify-center">
+          <i class="fa-solid fa-microphone text-white text-3xl"></i>
+        </div>
+      </button>
+      <p id="siriStatus" class="text-xs font-semibold text-blue-600">Tap Orb to Speak</p>
+
+      <!-- Siri Response Box -->
+      <div class="glass rounded-2xl p-4 w-full text-left space-y-2">
+        <p class="text-[11px] font-bold text-gray-400 uppercase">Siri Response</p>
+        <p id="siriReply" class="text-sm text-gray-800 leading-relaxed">Hi! I am your Siri study assistant. Ask me any doubt in Science, Maths, Coding, or exam preparation.</p>
+      </div>
+
+      <!-- Text Fallback Input -->
+      <div class="flex gap-2 w-full">
+        <input id="siriTextInput" type="text" placeholder="Or type your doubt here..." class="ios-input text-sm py-3" />
+        <button onclick="askSiriText()" class="px-5 rounded-2xl ios-blue text-white font-bold"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- Bottom iOS Navigation Bar -->
+    <div class="fixed bottom-0 left-0 right-0 glass border-t border-gray-200 px-4 py-2 flex justify-around items-center z-30">
+      <button onclick="switchTab('tabHome')" class="nav-btn text-[#007AFF] flex flex-col items-center text-xs font-semibold">
+        <i class="fa-solid fa-house text-lg mb-0.5"></i>Home
+      </button>
+      <button onclick="switchTab('tabAttendance')" class="nav-btn text-gray-500 flex flex-col items-center text-xs">
+        <i class="fa-solid fa-calendar-check text-lg mb-0.5"></i>Attendance
+      </button>
+      <button onclick="switchTab('tabSiri')" class="nav-btn text-purple-600 flex flex-col items-center text-xs font-bold">
+        <div class="w-10 h-10 rounded-full ios-blue text-white flex items-center justify-center -mt-4 shadow-md">
+          <i class="fa-solid fa-microphone"></i>
+        </div>
+        Siri AI
+      </button>
+      <button onclick="switchTab('tabSchedule')" class="nav-btn text-gray-500 flex flex-col items-center text-xs">
+        <i class="fa-solid fa-calendar-days text-lg mb-0.5"></i>Schedule
+      </button>
+      <button onclick="toggleDrawer(true)" class="nav-btn text-gray-500 flex flex-col items-center text-xs">
+        <i class="fa-solid fa-user text-lg mb-0.5"></i>Profile
+      </button>
+    </div>
+  </div>
+
+  <!-- SLIDE-OUT HAMBURGER PROFILE DRAWER -->
+  <div id="drawerOverlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/40 z-40"></div>
+  <div id="profileDrawer" class="drawer fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-[#F2F2F7] z-50 p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
+    <div class="space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold">My Profile</h3>
+        <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Editable Profile Photo -->
+      <div class="glass rounded-2xl p-4 text-center space-y-2">
+        <div class="relative w-20 h-20 mx-auto">
+          <img id="profImg" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-20 h-20 rounded-full object-cover border-2 border-[#007AFF]" />
+          <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full ios-blue text-white flex items-center justify-center text-xs cursor-pointer shadow">
+            <i class="fa-solid fa-camera"></i>
+            <input type="file" accept="image/*" onchange="updatePhoto(event)" class="hidden" />
+          </label>
+        </div>
+        <p id="profIdDisplay" class="text-xs font-mono font-bold text-[#007AFF]">Student ID: 71253014</p>
+      </div>
+
+      <!-- Editable Details (Name, Age, DOB) -->
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <div>
+          <label class="text-[11px] text-gray-500 font-semibold">Full Name</label>
+          <input id="editName" type="text" class="ios-input py-2.5 text-sm mt-1" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-gray-500 font-semibold">Age</label>
+            <input id="editAge" type="number" class="ios-input py-2.5 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-500 font-semibold">Date of Birth</label>
+            <input id="editDob" type="date" class="ios-input py-2.5 text-xs mt-1" />
+          </div>
+        </div>
+        <button onclick="saveProfile()" class="ios-btn py-3 text-sm">Save Profile Changes</button>
+      </div>
+    </div>
+
+    <!-- Bottom Logout Button -->
+    <button onclick="logoutUser()" class="w-full py-3.5 rounded-2xl bg-red-500 text-white font-bold text-sm shadow mt-6">
+      <i class="fa-solid fa-right-from-bracket mr-2"></i>Log Out
+    </button>
+  </div>
+
+  <script>
+    let userData = JSON.parse(localStorage.getItem('student_user')) || {
+      id: '71253014', name: 'Arun', age: '20', dob: '2006-05-15', track: 'B.Tech', pass: '1234', photo: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+    };
+
+    function showScreen(id) {
+      ['screenWelcome', 'screenRegister', 'screenGeneratedId', 'screenLogin', 'screenApp'].forEach(s => document.getElementById(s).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function completeRegistration() {
+      const name = document.getElementById('regName').value.trim() || 'Arun';
+      const pass = document.getElementById('regPass').value;
+      const confirm = document.getElementById('regConfirm').value;
+      if (!pass || pass !== confirm) { alert('Passwords do not match!'); return; }
+      const randomId = Math.floor(10000000 + Math.random() * 90000000).toString();
+      userData = {
+        id: randomId,
+        name: name,
+        age: document.getElementById('regAge').value || '19',
+        dob: document.getElementById('regDob').value || '2007-01-01',
+        track: document.getElementById('regTrack').value,
+        pass: pass,
+        photo: userData.photo
+      };
+      localStorage.setItem('student_user', JSON.stringify(userData));
+      document.getElementById('generatedIdBox').innerText = randomId;
+      playAppleChime();
+      showScreen('screenGeneratedId');
+    }
+
+    function copyIdAndGoLogin() {
+      navigator.clipboard?.writeText(userData.id);
+      document.getElementById('loginId').value = userData.id;
+      showScreen('screenLogin');
+    }
+
+    function loginUser() {
+      const enteredId = document.getElementById('loginId').value.trim();
+      const enteredPass = document.getElementById('loginPass').value;
+      if (enteredId === userData.id && enteredPass === userData.pass) {
+        loadDashboard();
+        showScreen('screenApp');
+        triggerNotification('Welcome back, ' + userData.name + '!');
+      } else {
+        alert('Invalid ID or Password! Use ID: ' + userData.id);
+      }
+    }
+
+    function loadDashboard() {
+      document.getElementById('dashName').innerText = userData.name;
+      document.getElementById('dashTrack').innerText = userData.track;
+      document.getElementById('headerIdBadge').innerText = 'ID: ' + userData.id;
+      document.getElementById('profIdDisplay').innerText = 'Student ID: ' + userData.id;
+      document.getElementById('editName').value = userData.name;
+      document.getElementById('editAge').value = userData.age;
+      document.getElementById('editDob').value = userData.dob;
+      document.getElementById('profImg').src = userData.photo;
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('profileDrawer').classList.toggle('open', open);
+      document.getElementById('drawerOverlay').classList.toggle('hidden', !open);
+    }
+
+    function updatePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        userData.photo = reader.result;
+        document.getElementById('profImg').src = userData.photo;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfile() {
+      userData.name = document.getElementById('editName').value || userData.name;
+      userData.age = document.getElementById('editAge').value || userData.age;
+      userData.dob = document.getElementById('editDob').value || userData.dob;
+      localStorage.setItem('student_user', JSON.stringify(userData));
+      loadDashboard();
+      toggleDrawer(false);
+      triggerNotification('Profile updated successfully!');
+    }
+
+    function logoutUser() {
+      toggleDrawer(false);
+      showScreen('screenWelcome');
+    }
+
+    function switchTab(tabId) {
+      ['tabHome', 'tabAttendance', 'tabSchedule', 'tabSiri'].forEach(t => document.getElementById(t).classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+    }
+
+    function markAttendance(status) {
+      document.getElementById('dashAttStatus').innerText = status;
+      triggerNotification('Attendance marked as ' + status);
+      switchTab('tabHome');
+    }
+
+    // Apple-style Pleasant Chime Sound via Web Audio API
+    function playAppleChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [587.33, 880]; // D5 -> A5 crystal chime
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.6);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.65);
+        });
+      } catch (e) {}
+    }
+
+    function triggerNotification(msg) {
+      playAppleChime();
+      const banner = document.getElementById('iosBanner');
+      document.getElementById('bannerText').innerText = msg;
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 3500);
+    }
+
+    // Siri Voice Assistant (Speech-to-Text + Female Voice TTS)
+    function speakSiri(text) {
+      document.getElementById('siriReply').innerText = text;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const femaleVoice = voices.find(v => /female|samantha|google uk english female|zira/i.test(v.name));
+        if (femaleVoice) utter.voice = femaleVoice;
+        utter.pitch = 1.1; utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function generateStudyAnswer(q) {
+      const query = q.toLowerCase();
+      if (query.includes('attendance')) return 'Your current attendance status is ' + document.getElementById('dashAttStatus').innerText + '. You can mark it anytime in the Attendance tab.';
+      if (query.includes('newton')) return 'Newton\'s second law states that Force equals Mass times Acceleration, written as F equals m a.';
+      if (query.includes('photosynthesis')) return 'Photosynthesis is the process by which green plants convert sunlight, water, and carbon dioxide into glucose and oxygen.';
+      if (query.includes('schedule') || query.includes('class')) return 'Your next class is Mathematics at 9:00 AM in Room 204, followed by Computer Science Lab at 11:00 AM.';
+      return 'Here is a quick explanation for "' + q + '": Break the concept into core definitions, key formulas, and one real-world example. Would you like me to quiz you on this topic?';
+    }
+
+    function startSiriVoice() {
+      const orb = document.getElementById('siriOrb');
+      const status = document.getElementById('siriStatus');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        status.innerText = 'Voice mic not supported on this WebView — use text box below';
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'en-IN';
+      orb.classList.add('listening');
+      status.innerText = 'Listening... Speak your doubt';
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        status.innerText = 'You asked: "' + transcript + '"';
+        speakSiri(generateStudyAnswer(transcript));
+      };
+      rec.onerror = () => { status.innerText = 'Tap Orb to Speak again'; };
+      rec.onend = () => { orb.classList.remove('listening'); };
+      rec.start();
+    }
+
+    function askSiriText() {
+      const input = document.getElementById('siriTextInput');
+      if (!input.value.trim()) return;
+      speakSiri(generateStudyAnswer(input.value.trim()));
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
