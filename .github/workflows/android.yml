@@ -1,4 +1,3 @@
-
 name: Build STUDENT APK
 
 on:
@@ -24,10 +23,10 @@ jobs:
       - name: Extract project
         run: |
           unzip -q STUDENT_LMS_Android_Project.zip -d extracted
+
       - name: Fix Java 17 compatibility
         run: |
           find . -name "build.gradle*" -exec sed -i 's/VERSION_1_8/VERSION_17/g' {} +
-
 
       - name: Build APK
         working-directory: extracted/STUDENT_LMS_Android
