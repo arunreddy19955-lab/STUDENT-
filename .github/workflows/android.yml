@@ -30,9 +30,26 @@ jobs:
           cp index.html extracted/STUDENT_LMS_Android/app/src/main/assets/index.html
           cp ic_launcher.jpg extracted/STUDENT_LMS_Android/app/src/main/assets/ic_launcher.jpg
 
-          # Replace Phone Home Screen App Icon using pre-installed ImageMagick
+          # Convert ic_launcher.jpg to PNG using built-in Java (no external tools needed)
+          cat << 'EOF' > ConvertIcon.java
+          import java.awt.Image;
+          import java.awt.image.BufferedImage;
+          import java.io.File;
+          import javax.imageio.ImageIO;
+
+          public class ConvertIcon {
+              public static void main(String[] args) throws Exception {
+                  BufferedImage src = ImageIO.read(new File("ic_launcher.jpg"));
+                  Image scaled = src.getScaledInstance(512, 512, Image.SCALE_SMOOTH);
+                  BufferedImage out = new BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB);
+                  out.getGraphics().drawImage(scaled, 0, 0, null);
+                  ImageIO.write(out, "png", new File("ic_launcher_fixed.png"));
+              }
+          }
+          EOF
+          javac ConvertIcon.java && java ConvertIcon
+
           rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-anydpi-v26
-          convert ic_launcher.jpg -resize 512x512! PNG32:ic_launcher_fixed.png
           for dir in extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-*; do
             if [ -d "$dir" ]; then
               rm -f "$dir"/ic_launcher*
