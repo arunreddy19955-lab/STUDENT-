@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STUDENT LMS</title>
   <link rel="icon" type="image/jpeg" href="ic_launcher.jpg" />
   <style>
@@ -18,16 +18,31 @@
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 12px);
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+    }
     .hidden { display: none !important; }
+
+    /* iPhone 13 Frame Container */
+    .app-shell {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+    }
 
     /* Auth Screens */
     .auth-container {
       min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-      padding: 24px; max-width: 440px; margin: auto;
+      padding: 24px; max-width: 430px; margin: auto;
     }
     .auth-card {
-      background: var(--card); border-radius: 24px; padding: 28px 22px;
+      background: var(--card); border-radius: 26px; padding: 28px 22px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.06);
     }
     .app-logo-wrap { text-align: center; margin-bottom: 18px; }
@@ -65,11 +80,13 @@
     .error-msg { color: var(--red); font-size: 13px; margin-bottom: 10px; text-align: center; }
     .success-msg { color: var(--green); font-size: 13px; margin-bottom: 10px; text-align: center; }
 
-    /* Top Header (Google Classroom Style) */
+    /* Top Header (iPhone 13 Safe-Area & Google Classroom Style) */
     .topbar {
       position: sticky; top: 0; z-index: 50; background: var(--card);
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      padding: 16px 16px 12px; border-bottom: 1px solid var(--border);
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
     }
     .hamburger {
       width: 40px; height: 40px; border-radius: 12px; border: none;
@@ -77,8 +94,8 @@
       align-items: center; justify-content: center;
     }
     .top-title { text-align: center; }
-    .top-title h1 { font-size: 16px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; }
-    .top-title span { font-size: 11px; color: var(--muted); display: block; }
+    .top-title h1 { font-size: 18px; font-weight: 800; color: var(--primary); letter-spacing: 0.6px; }
+    .top-title span { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
     .top-avatar {
       width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
       border: 1.5px solid var(--primary); cursor: pointer;
@@ -97,7 +114,7 @@
     }
     .drawer.open { left: 0; }
     .drawer-header {
-      padding: 22px 18px; background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      padding: 28px 18px 20px; background: linear-gradient(135deg, #1a73e8, #0d47a1);
       color: #fff; display: flex; align-items: center; gap: 12px;
     }
     .drawer-header img { width: 48px; height: 48px; border-radius: 14px; background: #fff; object-fit: cover; }
@@ -110,7 +127,7 @@
     .drawer-item.active { background: #e8f0fe; color: var(--primary); }
     .drawer-divider { height: 1px; background: var(--border); margin: 8px 14px; }
 
-    /* Floating Swipe Pill Switcher (Like User Screenshot 2) */
+    /* Floating Swipe Pill Switcher */
     .pill-wrap {
       display: flex; justify-content: center; padding: 12px 16px 4px;
     }
@@ -131,9 +148,9 @@
     .pill-tab.active { color: #ffffff; }
 
     /* Main Content & Swipe Area */
-    .main-container { max-width: 600px; margin: auto; padding: 14px 16px 40px; }
+    .main-container { max-width: 430px; margin: auto; padding: 12px 16px 32px; }
     .card {
-      background: var(--card); border-radius: 18px; padding: 16px;
+      background: var(--card); border-radius: 20px; padding: 16px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.04); margin-bottom: 14px;
       border: 1px solid rgba(0,0,0,0.04);
     }
@@ -142,7 +159,7 @@
     /* Always Visible 3 Education Cards (School, Inter, B.Tech) */
     .edu-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
     .edu-banner {
-      border-radius: 16px; padding: 14px 16px; color: #fff;
+      border-radius: 18px; padding: 14px 16px; color: #fff;
       display: flex; justify-content: space-between; align-items: center;
     }
     .edu-btech { background: linear-gradient(135deg, #1a73e8, #2563eb); }
@@ -155,7 +172,7 @@
 
     /* Quick Stats */
     .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .stat-box { background: var(--card); padding: 14px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+    .stat-box { background: var(--card); padding: 14px; border-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
     .stat-box span { font-size: 12px; color: var(--muted); }
     .stat-box h3 { font-size: 19px; margin: 4px 0; }
     .stat-box a { font-size: 12px; color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
@@ -186,18 +203,6 @@
     .bar-label { font-size: 11px; font-weight: 600; margin-top: 6px; color: var(--muted); }
     .bar-val { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
 
-    /* Student AI Chat */
-    .chat-box {
-      height: 340px; overflow-y: auto; background: #f8fafc; border-radius: 14px;
-      padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
-      border: 1px solid var(--border);
-    }
-    .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
-    .msg.ai { background: #ffffff; border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
-    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .chat-input-row { display: flex; gap: 8px; }
-    .chat-input-row input { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); outline: none; }
-
     /* Certificates & ID Vault */
     .doc-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -212,12 +217,13 @@
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      background: #fff; border-radius: 20px; padding: 20px; max-width: 420px; width: 100%;
+      background: #fff; border-radius: 20px; padding: 20px; max-width: 400px; width: 100%;
       max-height: 85vh; overflow-y: auto;
     }
   </style>
 </head>
 <body>
+<div class="app-shell">
 
   <!-- ==================== 1. AUTHENTICATION SECTION ==================== -->
   <div id="authSection" class="auth-container">
@@ -231,7 +237,7 @@
       <div id="authError" class="error-msg hidden"></div>
       <div id="authSuccess" class="success-msg hidden"></div>
 
-      <!-- SIGN IN FORM (ID/Phone/Email, Password, Forgot Password) -->
+      <!-- SIGN IN FORM -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="input-group">
           <label>Student ID / Phone Number / Email ID</label>
@@ -248,7 +254,7 @@
         </div>
       </form>
 
-      <!-- REGISTRATION FORM (Only Phone/Email, Password, Confirm Password) -->
+      <!-- REGISTRATION FORM -->
       <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
         <div class="input-group">
           <label>Phone Number or Email ID</label>
@@ -315,15 +321,15 @@
         </div>
         <div class="input-group">
           <label>School (10th) Name & CGPA / %</label>
-          <input type="text" id="setupSchool" placeholder="e.g. ZPHS High School - 9.5 CGPA" required />
+          <input type="text" id="setupSchool" placeholder="e.g. Mother Model School - 9.5 CGPA" required />
         </div>
         <div class="input-group">
           <label>Intermediate (12th) College & Marks / %</label>
-          <input type="text" id="setupInter" placeholder="e.g. Narayana Jr College - 96.6%" required />
+          <input type="text" id="setupInter" placeholder="e.g. SR Junior College - 96.6%" required />
         </div>
         <div class="input-group">
           <label>B.Tech College, Branch & CGPA</label>
-          <input type="text" id="setupBtech" placeholder="e.g. CSE (2nd Year) - 7.8 CGPA" required />
+          <input type="text" id="setupBtech" placeholder="e.g. Chettinad College - CSE" required />
         </div>
         <button type="submit" class="btn">Save & Enter Dashboard</button>
       </form>
@@ -332,7 +338,7 @@
 
   <!-- ==================== 3. MAIN STUDENT APP ==================== -->
   <div id="mainAppSection" class="hidden">
-    <!-- Top Header with 3-Lines Google Classroom Drawer Trigger -->
+    <!-- Top Header -->
     <header class="topbar">
       <button class="hamburger" onclick="toggleDrawer(true)">☰</button>
       <div class="top-title">
@@ -355,7 +361,7 @@
       <div class="drawer-menu">
         <div class="drawer-item active" data-nav="home" onclick="navigateTab('home')">🏠 Home Dashboard</div>
         <div class="drawer-item" data-nav="attendance" onclick="navigateTab('attendance')">📅 Calendar Attendance & Graph</div>
-        <div class="drawer-item" data-nav="studentai" onclick="navigateTab('studentai')">🤖 Student AI Assistant</div>
+        <div class="drawer-item" data-nav="studentai" onclick="navigateTab('studentai')">✨ Student AI Assistant</div>
         <div class="drawer-divider"></div>
         <div class="drawer-item" data-nav="vault" onclick="navigateTab('vault')">🗂️ Certificates & ID Vault</div>
         <div class="drawer-item" data-nav="tools" onclick="navigateTab('tools')">🎓 CGPA & Exam Countdown</div>
@@ -365,7 +371,7 @@
       </div>
     </aside>
 
-    <!-- Floating Swipe Pill Switcher (Like User Screenshot 2) -->
+    <!-- Floating Swipe Pill Switcher -->
     <div class="pill-wrap">
       <div class="floating-pill" id="floatingPill">
         <div class="pill-slider" id="pillSlider"></div>
@@ -425,7 +431,7 @@
           </div>
         </div>
 
-        <!-- Quick Access Cards (Replaced Siri AI with Student AI) -->
+        <!-- Quick Access Cards -->
         <div class="card">
           <div class="card-title">Quick Access</div>
           <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; text-align:center;">
@@ -438,7 +444,7 @@
               <div style="font-size:12px; font-weight:700; color:var(--green); margin-top:4px;">IDs & Certs</div>
             </div>
             <div onclick="navigateTab('studentai')" style="background:#f5f3ff; padding:14px 8px; border-radius:14px; cursor:pointer;">
-              <div style="font-size:22px;">🤖</div>
+              <div style="font-size:22px;">✨</div>
               <div style="font-size:12px; font-weight:700; color:#7c3aed; margin-top:4px;">Student AI</div>
             </div>
           </div>
@@ -486,29 +492,39 @@
         </div>
       </section>
 
-      <!-- TAB 3: STUDENT AI (WORKING LIKE CHATGPT / GEMINI) -->
+      <!-- TAB 3: MODERN STUDENT AI (CHATGPT / GEMINI STYLE) -->
       <section id="tab-studentai" class="hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>🤖 Student AI (Study & Code Assistant)</span>
-            <button class="btn btn-sm btn-outline" onclick="toggleApiKeyBox()">API Key</button>
+        <div style="display:flex; flex-direction:column; height:calc(100vh - 155px); background:#ffffff; border-radius:24px; border:1px solid #e5e7eb; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.05);">
+          <!-- AI Header -->
+          <div style="padding:12px 16px; background:linear-gradient(135deg,#111827,#1f2937); color:#fff; display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#3b82f6,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:18px;">✨</div>
+              <div>
+                <div style="font-size:15px; font-weight:700;">Student AI</div>
+                <div style="font-size:11px; color:#9ca3af;">Smart Study & Coding Assistant • Online</div>
+              </div>
+            </div>
+            <button onclick="clearStudentChat()" style="background:rgba(255,255,255,0.12); color:#fff; border:none; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;">New Chat</button>
           </div>
 
-          <div id="apiKeyBox" class="hidden" style="background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:10px;">
-            <label style="font-size:12px; font-weight:600;">Optional: Paste Gemini API Key for Live Web AI</label>
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border);" />
-              <button class="btn btn-sm" onclick="saveGeminiKey()">Save</button>
+          <!-- Chat Messages Area -->
+          <div id="chatBox" style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; background:#f9fafb;">
+            <div style="align-self:flex-start; max-width:86%; background:#ffffff; border:1px solid #e5e7eb; padding:12px 14px; border-radius:18px 18px 18px 4px; font-size:14px; line-height:1.5; color:#1f2937; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              Hi! I'm <b>Student AI</b> ✨ Ask me any doubt in B.Tech subjects, Python/Java code, exam derivations, or study notes.
             </div>
           </div>
 
-          <div class="chat-box" id="chatBox">
-            <div class="msg ai">Hello! I am <b>Student AI</b>. Ask me anything about B.Tech subjects, Python/Java code, exam notes, formulas, or study plans!</div>
+          <!-- Quick Prompt Chips -->
+          <div style="display:flex; gap:6px; overflow-x:auto; padding:8px 12px; background:#f9fafb; border-top:1px solid #f1f5f9;">
+            <button onclick="quickAsk('Explain Binary Search Tree with example')" style="white-space:nowrap; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer;">🌳 Binary Search Tree</button>
+            <button onclick="quickAsk('Write a Python program for Fibonacci series')" style="white-space:nowrap; background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer;">🐍 Python Code</button>
+            <button onclick="quickAsk('Give me a 7-day B.Tech exam study plan')" style="white-space:nowrap; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer;">📅 Exam Study Plan</button>
           </div>
 
-          <div class="chat-input-row">
-            <input type="text" id="aiPromptInput" placeholder="Ask Student AI anything..." onkeypress="if(event.key==='Enter') sendToStudentAI()" />
-            <button class="btn btn-sm" onclick="sendToStudentAI()">Send</button>
+          <!-- Modern Pill Input Bar -->
+          <div style="padding:10px 12px; background:#ffffff; border-top:1px solid #e5e7eb; display:flex; align-items:center; gap:8px;">
+            <input type="text" id="aiPromptInput" placeholder="Message Student AI..." onkeypress="if(event.key==='Enter') sendToStudentAI()" style="flex:1; background:#f3f4f6; border:none; padding:12px 16px; border-radius:999px; font-size:14px; outline:none;" />
+            <button onclick="sendToStudentAI()" style="width:42px; height:42px; border-radius:50%; border:none; background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">➤</button>
           </div>
         </div>
       </section>
@@ -595,6 +611,8 @@
       <button class="btn" style="margin-top:12px;" onclick="document.getElementById('docModal').classList.add('hidden')">Close</button>
     </div>
   </div>
+
+</div>
 
   <script>
     // ==================== STATE & AUTO-LOGIN ====================
@@ -709,7 +727,6 @@
       }
     }
 
-    // Forgot Password -> OTP Verification -> New Password
     function sendOTP() {
       const phone = document.getElementById("forgotPhone").value.trim();
       if (phone.length < 10) return showAuthMsg("Enter a valid 10-digit phone number.");
@@ -815,7 +832,6 @@
         el.classList.toggle("active", el.getAttribute("data-nav") === tabName);
       });
 
-      // Update Floating Pill Animation
       const pillTabs = ["home", "attendance", "studentai"];
       const idx = pillTabs.indexOf(tabName);
       const slider = document.getElementById("pillSlider");
@@ -827,7 +843,6 @@
       }
     }
 
-    // Touch Swipe Gesture between Home <-> Attendance <-> Student AI
     let touchStartX = 0;
     document.getElementById("swipeArea").addEventListener("touchstart", e => {
       touchStartX = e.changedTouches[0].screenX;
@@ -924,17 +939,17 @@
       }
     }
 
-    // ==================== STUDENT AI (CHATGPT / GEMINI STYLE) ====================
-    function toggleApiKeyBox() {
-      document.getElementById("apiKeyBox").classList.toggle("hidden");
-      document.getElementById("geminiApiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+    // ==================== STUDENT AI (LIVE CHATGPT / GEMINI STYLE) ====================
+    function clearStudentChat() {
+      document.getElementById("chatBox").innerHTML = `
+        <div style="align-self:flex-start; max-width:86%; background:#ffffff; border:1px solid #e5e7eb; padding:12px 14px; border-radius:18px 18px 18px 4px; font-size:14px; line-height:1.5; color:#1f2937;">
+          New chat started ✨ How can I help with your studies today?
+        </div>`;
     }
 
-    function saveGeminiKey() {
-      const key = document.getElementById("geminiApiKeyInput").value.trim();
-      localStorage.setItem("gemini_api_key", key);
-      document.getElementById("apiKeyBox").classList.add("hidden");
-      alert("Gemini API Key saved!");
+    function quickAsk(promptText) {
+      document.getElementById("aiPromptInput").value = promptText;
+      sendToStudentAI();
     }
 
     async function sendToStudentAI() {
@@ -943,49 +958,48 @@
       if (!text) return;
 
       const chatBox = document.getElementById("chatBox");
-      chatBox.innerHTML += `<div class="msg user">${text}</div>`;
+      chatBox.innerHTML += `
+        <div style="align-self:flex-end; max-width:82%; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#ffffff; padding:11px 15px; border-radius:18px 18px 4px 18px; font-size:14px; line-height:1.45; white-space:pre-wrap;">${escapeHtml(text)}</div>`;
       input.value = "";
       chatBox.scrollTop = chatBox.scrollHeight;
 
       const loadingId = "ai-load-" + Date.now();
-      chatBox.innerHTML += `<div class="msg ai" id="${loadingId}">Thinking...</div>`;
+      chatBox.innerHTML += `
+        <div id="${loadingId}" style="align-self:flex-start; max-width:86%; background:#ffffff; border:1px solid #e5e7eb; padding:12px 14px; border-radius:18px 18px 18px 4px; font-size:14px; line-height:1.5; color:#6b7280;">
+          ✨ Thinking...
+        </div>`;
       chatBox.scrollTop = chatBox.scrollHeight;
 
-      const apiKey = localStorage.getItem("gemini_api_key");
-      if (apiKey) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
-          });
-          const data = await res.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Could not fetch response. Check API key.";
-          document.getElementById(loadingId).innerText = reply;
-        } catch (err) {
-          document.getElementById(loadingId).innerText = "Network error while contacting Student AI.";
-        }
-      } else {
-        setTimeout(() => {
-          document.getElementById(loadingId).innerText = generateSmartOfflineReply(text);
-          chatBox.scrollTop = chatBox.scrollHeight;
-        }, 450);
+      try {
+        const systemPrompt = "You are Student AI, a helpful, friendly, and concise tutor for school, intermediate, and B.Tech engineering students. Answer clearly with bullet points or code blocks when needed.";
+        const response = await fetch("https://text.pollinations.ai/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: text }
+            ],
+            model: "openai"
+          })
+        });
+
+        if (!response.ok) throw new Error("API error");
+        const replyText = await response.text();
+        const bubble = document.getElementById(loadingId);
+        bubble.style.color = "#1f2937";
+        bubble.style.whiteSpace = "pre-wrap";
+        bubble.innerText = replyText.trim();
+      } catch (err) {
+        const bubble = document.getElementById(loadingId);
+        bubble.style.color = "#1f2937";
+        bubble.innerText = "Unable to connect to Student AI right now. Please check your internet connection and try again.";
       }
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function generateSmartOfflineReply(q) {
-      const query = q.toLowerCase();
-      if (query.includes("attendance") || query.includes("75")) {
-        return "To maintain 75% attendance:\nFormula: (Present Classes / Total Classes) × 100.\nCheck your Calendar Attendance tab to see exact classes needed!";
-      }
-      if (query.includes("cgpa") || query.includes("sgpa")) {
-        return "CGPA Formula:\nCGPA = Sum of (Credit × Grade Point) / Total Credits.\nUse the CGPA Calculator in the menu to find your target SGPA.";
-      }
-      if (query.includes("python") || query.includes("java") || query.includes("code")) {
-        return "Here is a quick tip for coding exams:\n1. Always write clean function definitions.\n2. Mention time & space complexity (e.g., O(n log n)).\n(Tip: Click 'API Key' at the top right to connect your free Gemini API key for full live code generation!)";
-      }
-      return `Student AI Answer for "${q}":\n• Break the topic into definitions, formulas, and a neat diagram for university exams.\n• Tip: Tap 'API Key' above and paste your free Google Gemini API key to unlock unlimited live answers like ChatGPT & Gemini!`;
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     // ==================== CERTIFICATES & IDS VAULT ====================
