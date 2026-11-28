@@ -24,10 +24,51 @@ jobs:
         run: |
           unzip -q STUDENT_LMS_Android_Project.zip -d extracted
 
-      - name: Fix Java 17 & OptIn compatibility
+      - name: Inject Updated UI & Link WebView
         run: |
+          mkdir -p extracted/STUDENT_LMS_Android/app/src/main/assets
+          cp index.html extracted/STUDENT_LMS_Android/app/src/main/assets/index.html
+
           sed -i 's/android {/android {\n    compileOptions {\n        sourceCompatibility = org.gradle.api.JavaVersion.VERSION_17\n        targetCompatibility = org.gradle.api.JavaVersion.VERSION_17\n    }/g' extracted/STUDENT_LMS_Android/app/build.gradle.kts
-          find extracted -name "*.kt" -exec sed -i '1i @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)' {} +
+
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' extracted/STUDENT_LMS_Android/app/src/main/AndroidManifest.xml
+
+          cat << 'EOF' > extracted/STUDENT_LMS_Android/app/src/main/java/com/student/lms/MainActivity.kt
+          package com.student.lms
+
+          import android.Manifest
+          import android.content.pm.PackageManager
+          import android.os.Bundle
+          import android.webkit.PermissionRequest
+          import android.webkit.WebChromeClient
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.activity.ComponentActivity
+          import androidx.core.app.ActivityCompat
+          import androidx.core.content.ContextCompat
+
+          class MainActivity : ComponentActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 1)
+                  }
+                  val webView = WebView(this)
+                  webView.settings.javaScriptEnabled = true
+                  webView.settings.domStorageEnabled = true
+                  webView.settings.allowFileAccess = true
+                  webView.settings.mediaPlaybackRequiresUserGesture = false
+                  webView.webViewClient = WebViewClient()
+                  webView.webChromeClient = object : WebChromeClient() {
+                      override fun onPermissionRequest(request: PermissionRequest) {
+                          request.grant(request.resources)
+                      }
+                  }
+                  setContentView(webView)
+                  webView.loadUrl("file:///android_asset/index.html")
+              }
+          }
+          EOF
 
       - name: Build APK
         working-directory: extracted/STUDENT_LMS_Android
