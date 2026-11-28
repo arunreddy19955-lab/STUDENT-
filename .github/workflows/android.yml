@@ -26,7 +26,7 @@ jobs:
 
       - name: Fix Java 17 compatibility
         run: |
-          find . -name "build.gradle*" -exec sed -i 's/VERSION_1_8/VERSION_17/g' {} +
+          find . -name "build.gradle*" -exec sed -i 's/android {/android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }/g' {} +
 
       - name: Build APK
         working-directory: extracted/STUDENT_LMS_Android
