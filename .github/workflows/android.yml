@@ -24,7 +24,7 @@ jobs:
         run: |
           unzip -q STUDENT_LMS_Android_Project.zip -d extracted
 
-      - name: Inject Updated UI, Direct SMS Bridge & App Icon
+      - name: Inject Updated UI, Reliable SMS Bridge & App Icon
         run: |
           MAIN_DIR=$(find extracted -type f -name "AndroidManifest.xml" | grep "/src/main/" | head -n 1 | xargs dirname)
           APP_DIR=$(dirname $(dirname "$MAIN_DIR"))
@@ -145,19 +145,21 @@ jobs:
           package com.student.lms
 
           import android.Manifest
+          import android.app.Activity
           import android.app.AlarmManager
           import android.app.NotificationChannel
           import android.app.NotificationManager
           import android.app.PendingIntent
+          import android.content.BroadcastReceiver
           import android.content.Context
           import android.content.Intent
+          import android.content.IntentFilter
           import android.content.pm.PackageManager
           import android.graphics.Color
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
           import android.telephony.SmsManager
-          import android.telephony.SubscriptionManager
           import android.view.View
           import android.webkit.JavascriptInterface
           import android.webkit.PermissionRequest
@@ -174,6 +176,7 @@ jobs:
 
           class MainActivity : ComponentActivity() {
               private var filePathCallback: ValueCallback<Array<Uri>>? = null
+              private var smsReceiver: BroadcastReceiver? = null
 
               private val fileChooserLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
@@ -230,42 +233,71 @@ jobs:
                   webView.loadUrl("file:///android_asset/index.html")
               }
 
+              override fun onDestroy() {
+                  super.onDestroy()
+                  smsReceiver?.let { unregisterReceiver(it) }
+              }
+
               inner class AndroidBridge(private val ctx: Context) {
-                  // Sends real SMS ONLY to the target phone number entered (NEVER shows OTP locally)
                   @JavascriptInterface
                   fun sendSmsOtp(rawPhone: String, otp: String): String {
                       val clean = rawPhone.filter { it.isDigit() }.takeLast(10)
                       if (clean.length != 10) return "INVALID_PHONE"
                       val targetNumber = "+91$clean"
-                      val smsBody = "$otp is your STUDENT App verification code. Do not share this code with anyone."
+                      val smsBody = "$otp is your STUDENT App verification code. Do not share this code."
 
                       if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
                           ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.SEND_SMS), 22)
-                          return "PERMISSION_REQUIRED"
+                          openDefaultMessagesApp(targetNumber, smsBody)
+                          return "OPENED_MESSAGES_APP"
                       }
 
                       return try {
-                          val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                              val defaultSubId = SubscriptionManager.getDefaultSmsSubscriptionId()
-                              if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                                  ctx.getSystemService(SmsManager::class.java).createForSubscriptionId(defaultSubId)
-                              } else {
-                                  ctx.getSystemService(SmsManager::class.java)
+                          val action = "STUDENT_SMS_SENT_" + System.currentTimeMillis()
+                          smsReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
+                          smsReceiver = object : BroadcastReceiver() {
+                              override fun onReceive(c: Context?, i: Intent?) {
+                                  if (resultCode != Activity.RESULT_OK) {
+                                      openDefaultMessagesApp(targetNumber, smsBody)
+                                  }
                               }
+                          }
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                              registerReceiver(smsReceiver, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
                           } else {
-                              @Suppress("DEPRECATION")
-                              SmsManager.getDefault()
+                              registerReceiver(smsReceiver, IntentFilter(action))
                           }
 
                           val sentPI = PendingIntent.getBroadcast(
                               ctx, (System.currentTimeMillis() % 10000).toInt(),
-                              Intent("SMS_SENT_ACTION"), PendingIntent.FLAG_IMMUTABLE
+                              Intent(action), PendingIntent.FLAG_IMMUTABLE
                           )
+
+                          val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                              ctx.getSystemService(SmsManager::class.java)
+                          } else {
+                              @Suppress("DEPRECATION")
+                              SmsManager.getDefault()
+                          }
                           smsManager.sendTextMessage(targetNumber, null, smsBody, sentPI, null)
-                          "SMS_DISPATCHED_TO_TARGET"
+                          "SENT_DIRECT"
                       } catch (e: Exception) {
-                          "SMS_FAILED"
+                          openDefaultMessagesApp(targetNumber, smsBody)
+                          "OPENED_MESSAGES_APP"
                       }
+                  }
+
+                  @JavascriptInterface
+                  fun openDefaultMessagesApp(phone: String, body: String) {
+                      try {
+                          val clean = phone.filter { it.isDigit() }.takeLast(10)
+                          val target = if (clean.length == 10) "+91$clean" else phone
+                          val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$target")).apply {
+                              putExtra("sms_body", body)
+                              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                          }
+                          ctx.startActivity(smsIntent)
+                      } catch (_: Exception) {}
                   }
 
                   @JavascriptInterface
