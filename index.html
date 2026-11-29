@@ -65,28 +65,26 @@
     .ig-input:focus { border-color: var(--primary); background: #ffffff; }
 
     /* Password Box with Show/Hide Eye Button */
-    .pw-wrap {
-      position: relative;
-      margin-bottom: 12px;
-    }
-    .pw-wrap .ig-input {
-      margin-bottom: 0;
-      padding-right: 46px;
-    }
+    .pw-wrap { position: relative; margin-bottom: 12px; }
+    .pw-wrap .ig-input { margin-bottom: 0; padding-right: 46px; }
     .pw-eye-btn {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #6b7280;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #6b7280;
+      display: flex; align-items: center; justify-content: center; padding: 4px;
     }
+
+    /* SIM 1 / SIM 2 Switcher Pill */
+    .sim-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f1f5f9; padding: 8px 12px; border-radius: 14px; margin-bottom: 12px;
+      font-size: 12px; font-weight: 700; color: #334155;
+    }
+    .sim-btns { display: flex; gap: 6px; }
+    .sim-btn {
+      padding: 5px 12px; border-radius: 9px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; color: #475569;
+    }
+    .sim-btn.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
 
     .ig-btn {
       width: 100%; padding: 14px; border: none; border-radius: 14px;
@@ -119,7 +117,7 @@
     .saved-acc-left { display: flex; align-items: center; gap: 10px; }
     .saved-acc-left img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
 
-    .error-msg { color: var(--red); font-size: 13px; margin-bottom: 12px; text-align: center; background: #fef2f2; padding: 9px; border-radius: 12px; }
+    .error-msg { color: var(--red); font-size: 13px; margin-bottom: 12px; text-align: center; background: #fef2f2; padding: 10px; border-radius: 12px; border: 1px solid #fecaca; }
     .success-msg { color: var(--green); font-size: 13px; margin-bottom: 12px; text-align: center; background: #f0fdf4; padding: 10px; border-radius: 12px; border: 1px solid #bbf7d0; }
 
     .id-reveal-box {
@@ -229,7 +227,7 @@
     .stat-box h3 { font-size: 19px; margin: 4px 0; }
     .stat-box a { font-size: 12px; color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
 
-    /* Attendance Calendar with Present (Green), Absent (Red), Holiday (Amber Gold) */
+    /* Attendance Calendar */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
     .cal-day-name { font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
@@ -254,7 +252,7 @@
     .bar-label { font-size: 11px; font-weight: 600; margin-top: 6px; color: var(--muted); }
     .bar-val { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
 
-    /* Toggle Switch for Two-Step Verification */
+    /* Toggle Switch */
     .switch-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; background: #f8fafc; border-radius: 14px; border: 1px solid var(--border);
@@ -352,7 +350,7 @@
 <body>
 <div class="iphone-frame">
 
-  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + 2FA + EYE ICON ==================== -->
+  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + SIM SMS OTP + EYE ICON ==================== -->
   <div id="authSection" class="ig-auth-wrap">
     <div class="ig-top">
       <img src="ic_launcher.jpg" class="ig-logo" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
@@ -364,6 +362,15 @@
       <div id="authError" class="error-msg hidden"></div>
       <div id="authSuccess" class="success-msg hidden"></div>
 
+      <!-- SIM 1 / SIM 2 Selector for Outgoing OTP -->
+      <div class="sim-bar">
+        <span>📶 OTP SIM Card:</span>
+        <div class="sim-btns">
+          <button type="button" id="simBtn0" class="sim-btn active" onclick="selectSimSlot(0)">SIM 1</button>
+          <button type="button" id="simBtn1" class="sim-btn" onclick="selectSimSlot(1)">SIM 2</button>
+        </div>
+      </div>
+
       <!-- Saved Accounts Quick Switcher -->
       <div id="savedAccountsContainer" class="hidden" style="margin-bottom: 14px;">
         <div style="font-size:12px; font-weight:700; color:#6b7280; margin-bottom:6px;">Saved Accounts on this Phone:</div>
@@ -371,7 +378,7 @@
         <div class="ig-divider"><span>OR LOG IN WITH ANOTHER ID / PHONE</span></div>
       </div>
 
-      <!-- STEP 1: LOGIN FORM WITH PASSWORD EYE ICON -->
+      <!-- STEP 1: LOGIN FORM -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <input type="text" id="loginIdentifier" class="ig-input" placeholder="Student ID or Phone Number" required />
         <div class="pw-wrap">
@@ -391,17 +398,17 @@
       <div id="twoFactorForm" class="hidden">
         <div style="text-align:center; margin-bottom:12px;">
           <div style="font-size:15px; font-weight:800; color:#111827;">Two-Step Verification</div>
-          <p id="twoFactorDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent to the registered phone number.</p>
+          <p id="twoFactorDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent from your SIM to the registered number.</p>
         </div>
         <input type="number" id="twoFactorInput" class="ig-input" placeholder="6-Digit Security Code" autocomplete="one-time-code" />
         <button type="button" class="ig-btn" onclick="verifyTwoFactorLogin()">Confirm & Log In</button>
         <div style="display:flex; justify-content:space-between; margin-top:12px;">
-          <button type="button" onclick="resendTwoFactorSms()" style="background:none; border:none; color:#1a73e8; font-size:13px; font-weight:600; cursor:pointer;">Resend SMS</button>
+          <button type="button" onclick="resendTwoFactorSms()" style="background:none; border:none; color:#1a73e8; font-size:13px; font-weight:600; cursor:pointer;">Resend SIM SMS</button>
           <button type="button" onclick="switchAuthMode('login')" style="background:none; border:none; color:#6b7280; font-size:13px; font-weight:600; cursor:pointer;">Cancel</button>
         </div>
       </div>
 
-      <!-- REGISTRATION FORM WITH PASSWORD EYE ICONS -->
+      <!-- REGISTRATION FORM -->
       <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
         <input type="tel" id="regPhone" class="ig-input" placeholder="Phone Number (10 digits)" required />
         <div class="pw-wrap">
@@ -419,20 +426,20 @@
 
         <div class="switch-row">
           <div>
-            <div style="font-size:13px; font-weight:700;">Two-Step Verification (SMS)</div>
-            <div style="font-size:11px; color:#6b7280;">Send SMS OTP to registered number on login</div>
+            <div style="font-size:13px; font-weight:700;">Two-Step Verification (SIM SMS)</div>
+            <div style="font-size:11px; color:#6b7280;">Send SMS OTP via SIM on every login</div>
           </div>
           <button type="button" id="reg2faToggle" class="toggle-pill on" onclick="this.classList.toggle('on')"></button>
         </div>
 
-        <button type="submit" class="ig-btn">Sign Up & Verify Phone</button>
+        <button type="submit" class="ig-btn">Sign Up & Send SIM OTP</button>
       </form>
 
       <!-- SIGNUP OTP VERIFICATION STEP -->
       <div id="signupOtpBox" class="hidden">
         <div style="text-align:center; margin-bottom:12px;">
           <div style="font-size:15px; font-weight:800; color:#111827;">Verify Phone Number</div>
-          <p id="signupOtpDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent to your Messages app.</p>
+          <p id="signupOtpDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent from your SIM.</p>
         </div>
         <input type="number" id="signupOtpInput" class="ig-input" placeholder="Enter 6-Digit SMS OTP" autocomplete="one-time-code" />
         <button type="button" class="ig-btn" onclick="verifySignupOtp()">Verify & Create Student ID</button>
@@ -448,11 +455,11 @@
         <button type="button" class="ig-btn" onclick="proceedToSignInWithId()">Continue to Log In →</button>
       </div>
 
-      <!-- FORGOT PASSWORD -> SMS OTP -> NEW PASSWORD WITH EYE ICON -->
+      <!-- FORGOT PASSWORD -> SIM SMS OTP -> NEW PASSWORD -->
       <div id="forgotForm" class="hidden">
         <div id="otpStep1">
           <input type="tel" id="forgotPhone" class="ig-input" placeholder="Enter Registered Phone Number" />
-          <button type="button" class="ig-btn" onclick="sendOTP()">Send SMS OTP</button>
+          <button type="button" class="ig-btn" onclick="sendOTP()">Send SIM SMS OTP</button>
         </div>
 
         <div id="otpStep2" class="hidden">
@@ -609,7 +616,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: ATTENDANCE (PRESENT ✔️, ABSENT ❌, HOLIDAY 🏖️ IN AMBER GOLD) -->
+      <!-- TAB 2: ATTENDANCE -->
       <section id="tab-attendance" class="hidden">
         <div class="card">
           <div class="cal-header">
@@ -786,8 +793,8 @@
           <div class="card-title">🔐 Account Security (Two-Step Verification)</div>
           <div class="switch-row" style="margin-bottom:0;">
             <div>
-              <div style="font-size:13px; font-weight:700;">Two-Step Verification (SMS OTP)</div>
-              <div style="font-size:11px; color:#6b7280;" id="profile2faPhoneLabel">Sends 6-digit SMS to your registered number on login</div>
+              <div style="font-size:13px; font-weight:700;">Two-Step Verification (SIM SMS OTP)</div>
+              <div style="font-size:11px; color:#6b7280;" id="profile2faPhoneLabel">Sends 6-digit SMS via SIM on login</div>
             </div>
             <button type="button" id="profile2faToggle" class="toggle-pill" onclick="toggleAccount2FA()"></button>
           </div>
@@ -835,8 +842,9 @@
       }
     }
 
-    // ==================== MULTI-USER CLOUD DATABASE + DIRECT TARGET SMS OTP ====================
+    // ==================== DIRECT SIM SMS OTP DISPATCHER ====================
     const CLOUD_ROOT = "https://student-lms-cloud-default-rtdb.firebaseio.com";
+    let selectedSimSlot = 0;
     let generatedOTP = "";
     let otpTargetAccount = null;
     let pending2FAAccount = null;
@@ -848,17 +856,46 @@
     let attachedAiFile = null;
     let authMode = "login";
 
+    function selectSimSlot(slot) {
+      selectedSimSlot = slot;
+      document.getElementById("simBtn0").classList.toggle("active", slot === 0);
+      document.getElementById("simBtn1").classList.toggle("active", slot === 1);
+    }
+
     function cleanPhone(p) {
       return (p || "").replace(/\D/g, "").slice(-10);
     }
 
-    function sendRealPhoneSms(phone, code) {
+    function openSmsSettings() {
+      if (window.AndroidNative && typeof window.AndroidNative.openAppSmsSettings === "function") {
+        window.AndroidNative.openAppSmsSettings();
+      }
+    }
+
+    function sendSimSmsNow(phone, code) {
       const digits = cleanPhone(phone);
-      if (window.AndroidNative && typeof window.AndroidNative.sendSmsOtp === "function") {
-        return window.AndroidNative.sendSmsOtp(digits, code);
+      if (window.AndroidNative && typeof window.AndroidNative.sendSimSmsOtp === "function") {
+        const status = window.AndroidNative.sendSimSmsOtp(digits, code, selectedSimSlot);
+        if (status === "NO_PERMISSION") {
+          showAuthMsg(`⚠️ SIM SMS Permission Blocked! <br><button type="button" onclick="openSmsSettings()" style="margin-top:6px; padding:6px 12px; border:none; border-radius:8px; background:#dc2626; color:#fff; font-weight:700;">Tap Here → Allow SMS Permission</button>`, true);
+        } else if (status === "DISPATCHED") {
+          showAuthMsg(`📶 Sending SMS from SIM ${selectedSimSlot + 1} to <b>+91 ${digits}</b>...`, false);
+        } else {
+          showAuthMsg(`❌ SIM Error (${status}). Switch SIM 1/SIM 2 above or check SMS pack.`, true);
+        }
+        return status;
       }
       return "NO_BRIDGE";
     }
+
+    // Native Callback from MainActivity.kt confirming whether SIM carrier sent or failed
+    window.onSimSmsDeliveryResult = function (isSuccess, targetDigits) {
+      if (isSuccess) {
+        showAuthMsg(`✅ SIM ${selectedSimSlot + 1} Delivered SMS OTP to <b>+91 ${targetDigits}</b>!`, false);
+      } else {
+        showAuthMsg(`❌ SIM ${selectedSimSlot + 1} Failed to Send! Check: 1) Active SMS pack on SIM ${selectedSimSlot + 1}, 2) Switch SIM 1 / SIM 2 above, or <br><button type="button" onclick="openSmsSettings()" style="margin-top:6px; padding:6px 12px; border:none; border-radius:8px; background:#dc2626; color:#fff; font-weight:700;">Check App SMS Permissions</button>`, true);
+      }
+    };
 
     async function saveAccountEverywhere(acc) {
       localStorage.setItem("acc_id_" + acc.studentId, JSON.stringify(acc));
@@ -997,7 +1034,7 @@
       document.getElementById("loginPassword").focus();
     }
 
-    // ==================== INSTAGRAM AUTH + TWO-STEP VERIFICATION + DIRECT TARGET SMS ====================
+    // ==================== AUTH + SIM SMS OTP ====================
     function toggleLoginRegister() {
       if (authMode === "login") switchAuthMode("register");
       else switchAuthMode("login");
@@ -1022,7 +1059,7 @@
         bottomBtn.classList.remove("hidden");
       } else if (mode === "2fa") {
         document.getElementById("twoFactorForm").classList.remove("hidden");
-        document.getElementById("authSubtitle").innerText = "Security Check • SMS Sent to Target Phone";
+        document.getElementById("authSubtitle").innerText = "Security Check • SIM SMS Sent";
         bottomBtn.classList.add("hidden");
       } else if (mode === "register") {
         document.getElementById("registerForm").classList.remove("hidden");
@@ -1031,7 +1068,7 @@
         bottomBtn.classList.remove("hidden");
       } else if (mode === "signup_otp") {
         document.getElementById("signupOtpBox").classList.remove("hidden");
-        document.getElementById("authSubtitle").innerText = "Verify Phone Number via SMS";
+        document.getElementById("authSubtitle").innerText = "Verify Phone Number via SIM SMS";
         bottomBtn.classList.add("hidden");
       } else if (mode === "id_created") {
         document.getElementById("idGeneratedBox").classList.remove("hidden");
@@ -1042,7 +1079,7 @@
         document.getElementById("otpStep1").classList.remove("hidden");
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.add("hidden");
-        document.getElementById("authSubtitle").innerText = "Reset password via SMS OTP";
+        document.getElementById("authSubtitle").innerText = "Reset password via SIM SMS OTP";
         bottomBtn.classList.add("hidden");
       }
     }
@@ -1053,7 +1090,7 @@
       errEl.classList.add("hidden");
       sucEl.classList.add("hidden");
       if (isError) {
-        errEl.innerText = msg;
+        errEl.innerHTML = msg;
         errEl.classList.remove("hidden");
       } else {
         sucEl.innerHTML = msg;
@@ -1098,11 +1135,9 @@
       };
 
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      sendRealPhoneSms(phone, generatedOTP);
-
       switchAuthMode("signup_otp");
-      document.getElementById("signupOtpDesc").innerText = `We sent a 6-digit SMS verification code to +91 ${phone}.`;
-      showAuthMsg(`📩 SMS OTP sent to +91 ${phone}`, false);
+      document.getElementById("signupOtpDesc").innerText = `Enter the 6-digit SMS code sent from SIM ${selectedSimSlot + 1} to +91 ${phone}.`;
+      sendSimSmsNow(phone, generatedOTP);
     }
 
     async function verifySignupOtp() {
@@ -1136,16 +1171,15 @@
         return showAuthMsg("Account not found! Check your Student ID / Phone Number or create a new account.");
       }
       if (matchedAccount.password !== passInput) {
-        return showAuthMsg("Incorrect Password! Tap 'Forgot password?' to reset via SMS OTP.");
+        return showAuthMsg("Incorrect Password! Tap 'Forgot password?' to reset via SIM SMS OTP.");
       }
 
       if (matchedAccount.twoFactorEnabled) {
         pending2FAAccount = matchedAccount;
         generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-        sendRealPhoneSms(matchedAccount.phone, generatedOTP);
         switchAuthMode("2fa");
-        document.getElementById("twoFactorDesc").innerText = `We sent a 6-digit SMS code directly to +91 ${matchedAccount.phone}.`;
-        showAuthMsg(`📩 6-digit SMS sent to +91 ${matchedAccount.phone}`, false);
+        document.getElementById("twoFactorDesc").innerText = `Enter the 6-digit SMS code sent from SIM ${selectedSimSlot + 1} to +91 ${matchedAccount.phone}.`;
+        sendSimSmsNow(matchedAccount.phone, generatedOTP);
         return;
       }
 
@@ -1155,8 +1189,7 @@
     function resendTwoFactorSms() {
       if (!pending2FAAccount) return;
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      sendRealPhoneSms(pending2FAAccount.phone, generatedOTP);
-      showAuthMsg(`📩 New 6-digit SMS sent to +91 ${pending2FAAccount.phone}`, false);
+      sendSimSmsNow(pending2FAAccount.phone, generatedOTP);
     }
 
     function verifyTwoFactorLogin() {
@@ -1194,11 +1227,9 @@
 
       otpTargetAccount = acc;
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      sendRealPhoneSms(phone, generatedOTP);
-
-      showAuthMsg(`📩 6-digit SMS OTP sent to <b>+91 ${phone}</b>`, false);
       document.getElementById("otpStep1").classList.add("hidden");
       document.getElementById("otpStep2").classList.remove("hidden");
+      sendSimSmsNow(phone, generatedOTP);
     }
 
     function verifyOTP() {
@@ -1444,7 +1475,7 @@
       if (diff > 65 && idx > 0) navigateTab(order[idx - 1]);
     }, { passive: true });
 
-    // ==================== ATTENDANCE: PRESENT (GREEN), ABSENT (RED), HOLIDAY (AMBER GOLD) ====================
+    // ==================== ATTENDANCE ====================
     function changeMonth(delta) {
       viewDate.setMonth(viewDate.getMonth() + delta);
       renderCalendar();
