@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STUDENT LMS</title>
   <link rel="icon" type="image/jpeg" href="ic_launcher.jpg" />
+  <!-- Firebase App & Phone Auth SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <style>
     :root {
       --primary: #1a73e8;
@@ -45,7 +48,12 @@
       margin: 0 10px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     }
-    .ig-top { text-align: center; margin-top: 12px; }
+    .ig-top { text-align: center; margin-top: 8px; position: relative; }
+    .fb-gear-btn {
+      position: absolute; right: 0; top: 0;
+      background: #f1f5f9; border: none; padding: 6px 10px;
+      border-radius: 12px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer;
+    }
     .ig-logo {
       width: 76px; height: 76px; border-radius: 22px; object-fit: cover;
       border: 1.5px solid var(--border); box-shadow: 0 6px 16px rgba(0,0,0,0.08);
@@ -58,9 +66,9 @@
     .ig-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
     .ig-input {
-      width: 100%; padding: 14px 15px; border: 1.5px solid #e2e8f0;
-      background: #f8fafc; border-radius: 14px; font-size: 15px;
-      margin-bottom: 12px; outline: none; transition: 0.2s;
+      width: 100%; padding: 13px 14px; border: 1.5px solid #e2e8f0;
+      background: #f8fafc; border-radius: 14px; font-size: 14px;
+      margin-bottom: 10px; outline: none; transition: 0.2s;
     }
     .ig-input:focus { border-color: var(--primary); background: #ffffff; }
 
@@ -72,19 +80,6 @@
       background: none; border: none; cursor: pointer; color: #6b7280;
       display: flex; align-items: center; justify-content: center; padding: 4px;
     }
-
-    /* SIM 1 / SIM 2 Switcher Pill */
-    .sim-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #f1f5f9; padding: 8px 12px; border-radius: 14px; margin-bottom: 12px;
-      font-size: 12px; font-weight: 700; color: #334155;
-    }
-    .sim-btns { display: flex; gap: 6px; }
-    .sim-btn {
-      padding: 5px 12px; border-radius: 9px; border: 1px solid #cbd5e1;
-      background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; color: #475569;
-    }
-    .sim-btn.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
 
     .ig-btn {
       width: 100%; padding: 14px; border: none; border-radius: 14px;
@@ -350,9 +345,10 @@
 <body>
 <div class="iphone-frame">
 
-  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + SIM SMS OTP + EYE ICON ==================== -->
+  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + FIREBASE PHONE OTP ==================== -->
   <div id="authSection" class="ig-auth-wrap">
     <div class="ig-top">
+      <button type="button" class="fb-gear-btn" onclick="openFirebaseModal()">🔥 Firebase Keys</button>
       <img src="ic_launcher.jpg" class="ig-logo" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
       <div class="ig-brand">STUDENT</div>
       <p class="ig-sub" id="authSubtitle">Log in with Student ID or Phone Number</p>
@@ -362,14 +358,8 @@
       <div id="authError" class="error-msg hidden"></div>
       <div id="authSuccess" class="success-msg hidden"></div>
 
-      <!-- SIM 1 / SIM 2 Selector for Outgoing OTP -->
-      <div class="sim-bar">
-        <span>📶 OTP SIM Card:</span>
-        <div class="sim-btns">
-          <button type="button" id="simBtn0" class="sim-btn active" onclick="selectSimSlot(0)">SIM 1</button>
-          <button type="button" id="simBtn1" class="sim-btn" onclick="selectSimSlot(1)">SIM 2</button>
-        </div>
-      </div>
+      <!-- Invisible reCAPTCHA Anchor Required by Firebase Phone Auth -->
+      <div id="recaptcha-container"></div>
 
       <!-- Saved Accounts Quick Switcher -->
       <div id="savedAccountsContainer" class="hidden" style="margin-bottom: 14px;">
@@ -394,16 +384,16 @@
         </div>
       </form>
 
-      <!-- STEP 2: TWO-STEP VERIFICATION -->
+      <!-- STEP 2: TWO-STEP VERIFICATION (FIREBASE SMS OTP) -->
       <div id="twoFactorForm" class="hidden">
         <div style="text-align:center; margin-bottom:12px;">
           <div style="font-size:15px; font-weight:800; color:#111827;">Two-Step Verification</div>
-          <p id="twoFactorDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent from your SIM to the registered number.</p>
+          <p id="twoFactorDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit Firebase SMS code sent to the phone.</p>
         </div>
         <input type="number" id="twoFactorInput" class="ig-input" placeholder="6-Digit Security Code" autocomplete="one-time-code" />
         <button type="button" class="ig-btn" onclick="verifyTwoFactorLogin()">Confirm & Log In</button>
         <div style="display:flex; justify-content:space-between; margin-top:12px;">
-          <button type="button" onclick="resendTwoFactorSms()" style="background:none; border:none; color:#1a73e8; font-size:13px; font-weight:600; cursor:pointer;">Resend SIM SMS</button>
+          <button type="button" onclick="resendTwoFactorSms()" style="background:none; border:none; color:#1a73e8; font-size:13px; font-weight:600; cursor:pointer;">Resend Firebase SMS</button>
           <button type="button" onclick="switchAuthMode('login')" style="background:none; border:none; color:#6b7280; font-size:13px; font-weight:600; cursor:pointer;">Cancel</button>
         </div>
       </div>
@@ -426,20 +416,20 @@
 
         <div class="switch-row">
           <div>
-            <div style="font-size:13px; font-weight:700;">Two-Step Verification (SIM SMS)</div>
-            <div style="font-size:11px; color:#6b7280;">Send SMS OTP via SIM on every login</div>
+            <div style="font-size:13px; font-weight:700;">Two-Step Verification (Firebase SMS)</div>
+            <div style="font-size:11px; color:#6b7280;">Send Firebase SMS OTP on every login</div>
           </div>
           <button type="button" id="reg2faToggle" class="toggle-pill on" onclick="this.classList.toggle('on')"></button>
         </div>
 
-        <button type="submit" class="ig-btn">Sign Up & Send SIM OTP</button>
+        <button type="submit" class="ig-btn">Sign Up & Send Firebase OTP</button>
       </form>
 
       <!-- SIGNUP OTP VERIFICATION STEP -->
       <div id="signupOtpBox" class="hidden">
         <div style="text-align:center; margin-bottom:12px;">
           <div style="font-size:15px; font-weight:800; color:#111827;">Verify Phone Number</div>
-          <p id="signupOtpDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent from your SIM.</p>
+          <p id="signupOtpDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent by Firebase.</p>
         </div>
         <input type="number" id="signupOtpInput" class="ig-input" placeholder="Enter 6-Digit SMS OTP" autocomplete="one-time-code" />
         <button type="button" class="ig-btn" onclick="verifySignupOtp()">Verify & Create Student ID</button>
@@ -455,11 +445,11 @@
         <button type="button" class="ig-btn" onclick="proceedToSignInWithId()">Continue to Log In →</button>
       </div>
 
-      <!-- FORGOT PASSWORD -> SIM SMS OTP -> NEW PASSWORD -->
+      <!-- FORGOT PASSWORD -> FIREBASE SMS OTP -> NEW PASSWORD -->
       <div id="forgotForm" class="hidden">
         <div id="otpStep1">
           <input type="tel" id="forgotPhone" class="ig-input" placeholder="Enter Registered Phone Number" />
-          <button type="button" class="ig-btn" onclick="sendOTP()">Send SIM SMS OTP</button>
+          <button type="button" class="ig-btn" onclick="sendOTP()">Send Firebase SMS OTP</button>
         </div>
 
         <div id="otpStep2" class="hidden">
@@ -535,6 +525,7 @@
         <div class="drawer-item" data-nav="vault" onclick="navigateTab('vault')">🗂️ All Certificates & IDs</div>
         <div class="drawer-item" data-nav="tools" onclick="navigateTab('tools')">🎓 CGPA & Exam Countdown</div>
         <div class="drawer-item" data-nav="profile" onclick="openEducationPage('all')">👤 Profile & 2FA Security</div>
+        <div class="drawer-item" onclick="openFirebaseModal()">🔥 Firebase API Keys</div>
         <div class="drawer-divider"></div>
         <div class="drawer-item" style="color:var(--red);" onclick="logoutUser()">🔄 Switch Account / Log Out</div>
       </div>
@@ -793,8 +784,8 @@
           <div class="card-title">🔐 Account Security (Two-Step Verification)</div>
           <div class="switch-row" style="margin-bottom:0;">
             <div>
-              <div style="font-size:13px; font-weight:700;">Two-Step Verification (SIM SMS OTP)</div>
-              <div style="font-size:11px; color:#6b7280;" id="profile2faPhoneLabel">Sends 6-digit SMS via SIM on login</div>
+              <div style="font-size:13px; font-weight:700;">Two-Step Verification (Firebase SMS OTP)</div>
+              <div style="font-size:11px; color:#6b7280;" id="profile2faPhoneLabel">Sends Firebase SMS OTP on login</div>
             </div>
             <button type="button" id="profile2faToggle" class="toggle-pill" onclick="toggleAccount2FA()"></button>
           </div>
@@ -810,6 +801,23 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- Firebase API Keys Setup Modal -->
+  <div id="firebaseModal" class="modal hidden" onclick="this.classList.add('hidden')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 style="margin-bottom:4px; color:#1a73e8;">🔥 Firebase OTP Configuration</h3>
+      <p style="font-size:12px; color:#6b7280; margin-bottom:12px;">
+        Paste your Firebase Project keys (from <b>console.firebase.google.com</b> → Project Settings → Web App) with <b>Phone Authentication</b> enabled:
+      </p>
+      <input type="text" id="fbApiKey" class="ig-input" placeholder="apiKey (AIzaSy...)" />
+      <input type="text" id="fbAuthDomain" class="ig-input" placeholder="authDomain (your-app.firebaseapp.com)" />
+      <input type="text" id="fbProjectId" class="ig-input" placeholder="projectId (your-project-id)" />
+      <input type="text" id="fbAppId" class="ig-input" placeholder="appId (1:12345:web:abcdef)" />
+      <input type="text" id="fbDbUrl" class="ig-input" placeholder="databaseURL (https://your-app-default-rtdb.firebaseio.com)" />
+      <button type="button" class="ig-btn" onclick="saveFirebaseConfig()">Save Firebase Keys & Activate</button>
+      <button type="button" class="skip-bottom-btn" onclick="document.getElementById('firebaseModal').classList.add('hidden')">Close</button>
+    </div>
   </div>
 
   <!-- Document Preview Modal -->
@@ -842,10 +850,18 @@
       }
     }
 
-    // ==================== DIRECT SIM SMS OTP DISPATCHER ====================
-    const CLOUD_ROOT = "https://student-lms-cloud-default-rtdb.firebaseio.com";
-    let selectedSimSlot = 0;
-    let generatedOTP = "";
+    // ==================== FIREBASE PHONE AUTH + REALTIME DB CONFIG ====================
+    // Default placeholder config — paste your own Firebase Console keys via "🔥 Firebase Keys" button
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      appId: "",
+      databaseURL: "https://student-lms-cloud-default-rtdb.firebaseio.com"
+    };
+
+    let firebaseConfirmationResult = null;
+    let recaptchaVerifierInstance = null;
     let otpTargetAccount = null;
     let pending2FAAccount = null;
     let pendingSignupAccount = null;
@@ -856,46 +872,109 @@
     let attachedAiFile = null;
     let authMode = "login";
 
-    function selectSimSlot(slot) {
-      selectedSimSlot = slot;
-      document.getElementById("simBtn0").classList.toggle("active", slot === 0);
-      document.getElementById("simBtn1").classList.toggle("active", slot === 1);
+    function getFirebaseConfig() {
+      const saved = JSON.parse(localStorage.getItem("student_firebase_config") || "null");
+      return saved && saved.apiKey ? saved : DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function getCloudRoot() {
+      const cfg = getFirebaseConfig();
+      return (cfg.databaseURL || "https://student-lms-cloud-default-rtdb.firebaseio.com").replace(/\/$/, "");
+    }
+
+    function initFirebaseSDK() {
+      const cfg = getFirebaseConfig();
+      if (!cfg.apiKey) return false;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        if (!recaptchaVerifierInstance) {
+          recaptchaVerifierInstance = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+            size: "invisible"
+          });
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openFirebaseModal() {
+      toggleDrawer(false);
+      const cfg = getFirebaseConfig();
+      document.getElementById("fbApiKey").value = cfg.apiKey || "";
+      document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
+      document.getElementById("fbProjectId").value = cfg.projectId || "";
+      document.getElementById("fbAppId").value = cfg.appId || "";
+      document.getElementById("fbDbUrl").value = cfg.databaseURL || "";
+      document.getElementById("firebaseModal").classList.remove("hidden");
+    }
+
+    function saveFirebaseConfig() {
+      const cfg = {
+        apiKey: document.getElementById("fbApiKey").value.trim(),
+        authDomain: document.getElementById("fbAuthDomain").value.trim(),
+        projectId: document.getElementById("fbProjectId").value.trim(),
+        appId: document.getElementById("fbAppId").value.trim(),
+        databaseURL: document.getElementById("fbDbUrl").value.trim() || "https://student-lms-cloud-default-rtdb.firebaseio.com"
+      };
+      if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId) {
+        alert("Please enter apiKey, authDomain, and projectId from your Firebase Console.");
+        return;
+      }
+      localStorage.setItem("student_firebase_config", JSON.stringify(cfg));
+      document.getElementById("firebaseModal").classList.add("hidden");
+      location.reload();
     }
 
     function cleanPhone(p) {
       return (p || "").replace(/\D/g, "").slice(-10);
     }
 
-    function openSmsSettings() {
-      if (window.AndroidNative && typeof window.AndroidNative.openAppSmsSettings === "function") {
-        window.AndroidNative.openAppSmsSettings();
+    // Sends real SMS OTP via Firebase Authentication Phone Provider
+    async function sendFirebasePhoneOtp(phone10Digits) {
+      const digits = cleanPhone(phone10Digits);
+      if (digits.length !== 10) {
+        showAuthMsg("Enter a valid 10-digit phone number.");
+        return false;
+      }
+
+      if (!initFirebaseSDK()) {
+        showAuthMsg(`⚠️ Firebase API Keys not configured yet! <br><button type="button" onclick="openFirebaseModal()" style="margin-top:6px; padding:7px 14px; border:none; border-radius:10px; background:#1a73e8; color:#fff; font-weight:700;">Tap Here → Paste Firebase Keys</button>`, true);
+        return false;
+      }
+
+      try {
+        showAuthMsg(`📡 Sending Firebase SMS OTP to <b>+91 ${digits}</b>...`, false);
+        const appVerifier = recaptchaVerifierInstance;
+        firebaseConfirmationResult = await firebase.auth().signInWithPhoneNumber("+91" + digits, appVerifier);
+        showAuthMsg(`✅ Firebase SMS OTP sent to <b>+91 ${digits}</b>! Check your Messages app.`, false);
+        return true;
+      } catch (err) {
+        // Reset reCAPTCHA so user can retry cleanly
+        try {
+          recaptchaVerifierInstance.clear();
+          recaptchaVerifierInstance = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
+        } catch (e) {}
+        showAuthMsg(`❌ Firebase OTP Error: ${err.message || err.code}`, true);
+        return false;
       }
     }
 
-    function sendSimSmsNow(phone, code) {
-      const digits = cleanPhone(phone);
-      if (window.AndroidNative && typeof window.AndroidNative.sendSimSmsOtp === "function") {
-        const status = window.AndroidNative.sendSimSmsOtp(digits, code, selectedSimSlot);
-        if (status === "NO_PERMISSION") {
-          showAuthMsg(`⚠️ SIM SMS Permission Blocked! <br><button type="button" onclick="openSmsSettings()" style="margin-top:6px; padding:6px 12px; border:none; border-radius:8px; background:#dc2626; color:#fff; font-weight:700;">Tap Here → Allow SMS Permission</button>`, true);
-        } else if (status === "DISPATCHED") {
-          showAuthMsg(`📶 Sending SMS from SIM ${selectedSimSlot + 1} to <b>+91 ${digits}</b>...`, false);
-        } else {
-          showAuthMsg(`❌ SIM Error (${status}). Switch SIM 1/SIM 2 above or check SMS pack.`, true);
-        }
-        return status;
+    async function confirmFirebasePhoneOtp(sixDigitCode) {
+      if (!firebaseConfirmationResult) {
+        showAuthMsg("❌ Session expired. Please tap Resend SMS.");
+        return false;
       }
-      return "NO_BRIDGE";
+      try {
+        await firebaseConfirmationResult.confirm(sixDigitCode);
+        return true;
+      } catch (err) {
+        showAuthMsg("❌ Invalid 6-digit Firebase OTP code. Please check your SMS and try again.");
+        return false;
+      }
     }
-
-    // Native Callback from MainActivity.kt confirming whether SIM carrier sent or failed
-    window.onSimSmsDeliveryResult = function (isSuccess, targetDigits) {
-      if (isSuccess) {
-        showAuthMsg(`✅ SIM ${selectedSimSlot + 1} Delivered SMS OTP to <b>+91 ${targetDigits}</b>!`, false);
-      } else {
-        showAuthMsg(`❌ SIM ${selectedSimSlot + 1} Failed to Send! Check: 1) Active SMS pack on SIM ${selectedSimSlot + 1}, 2) Switch SIM 1 / SIM 2 above, or <br><button type="button" onclick="openSmsSettings()" style="margin-top:6px; padding:6px 12px; border:none; border-radius:8px; background:#dc2626; color:#fff; font-weight:700;">Check App SMS Permissions</button>`, true);
-      }
-    };
 
     async function saveAccountEverywhere(acc) {
       localStorage.setItem("acc_id_" + acc.studentId, JSON.stringify(acc));
@@ -908,14 +987,15 @@
       savedList.unshift({ studentId: acc.studentId, phone: acc.phone, name: acc.name || "Student" });
       localStorage.setItem("ig_saved_accounts", JSON.stringify(savedList.slice(0, 5)));
 
+      const root = getCloudRoot();
       try {
-        await fetch(`${CLOUD_ROOT}/accounts/${acc.studentId}.json`, {
+        await fetch(`${root}/accounts/${acc.studentId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(acc)
         });
         if (acc.phone) {
-          await fetch(`${CLOUD_ROOT}/phones/${cleanPhone(acc.phone)}.json`, {
+          await fetch(`${root}/phones/${cleanPhone(acc.phone)}.json`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(acc.studentId)
@@ -928,13 +1008,14 @@
       const trimmed = (input || "").trim();
       if (!trimmed) return null;
 
+      const root = getCloudRoot();
       let targetId = trimmed;
       const digits = cleanPhone(trimmed);
 
       if (digits.length === 10 && trimmed.length >= 10) {
         let localMappedId = localStorage.getItem("acc_phone_" + digits);
         try {
-          const pRes = await fetch(`${CLOUD_ROOT}/phones/${digits}.json`);
+          const pRes = await fetch(`${root}/phones/${digits}.json`);
           if (pRes.ok) {
             const cloudId = await pRes.json();
             if (cloudId) {
@@ -952,7 +1033,7 @@
       }
 
       try {
-        const aRes = await fetch(`${CLOUD_ROOT}/accounts/${targetId}.json`);
+        const aRes = await fetch(`${root}/accounts/${targetId}.json`);
         if (aRes.ok) {
           const cloudAcc = await aRes.json();
           if (cloudAcc && cloudAcc.studentId) {
@@ -979,6 +1060,7 @@
     }
 
     window.onload = async function () {
+      initFirebaseSDK();
       renderSavedAccountsList();
       const isLoggedIn = localStorage.getItem("student_logged_in");
       const activeId = localStorage.getItem("active_student_id");
@@ -1034,7 +1116,7 @@
       document.getElementById("loginPassword").focus();
     }
 
-    // ==================== AUTH + SIM SMS OTP ====================
+    // ==================== AUTH + FIREBASE PHONE OTP ====================
     function toggleLoginRegister() {
       if (authMode === "login") switchAuthMode("register");
       else switchAuthMode("login");
@@ -1059,7 +1141,7 @@
         bottomBtn.classList.remove("hidden");
       } else if (mode === "2fa") {
         document.getElementById("twoFactorForm").classList.remove("hidden");
-        document.getElementById("authSubtitle").innerText = "Security Check • SIM SMS Sent";
+        document.getElementById("authSubtitle").innerText = "Security Check • Firebase SMS OTP";
         bottomBtn.classList.add("hidden");
       } else if (mode === "register") {
         document.getElementById("registerForm").classList.remove("hidden");
@@ -1068,7 +1150,7 @@
         bottomBtn.classList.remove("hidden");
       } else if (mode === "signup_otp") {
         document.getElementById("signupOtpBox").classList.remove("hidden");
-        document.getElementById("authSubtitle").innerText = "Verify Phone Number via SIM SMS";
+        document.getElementById("authSubtitle").innerText = "Verify Phone Number via Firebase SMS";
         bottomBtn.classList.add("hidden");
       } else if (mode === "id_created") {
         document.getElementById("idGeneratedBox").classList.remove("hidden");
@@ -1079,7 +1161,7 @@
         document.getElementById("otpStep1").classList.remove("hidden");
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.add("hidden");
-        document.getElementById("authSubtitle").innerText = "Reset password via SIM SMS OTP";
+        document.getElementById("authSubtitle").innerText = "Reset password via Firebase SMS OTP";
         bottomBtn.classList.add("hidden");
       }
     }
@@ -1134,22 +1216,25 @@
         reminderTime: "16:30"
       };
 
-      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      switchAuthMode("signup_otp");
-      document.getElementById("signupOtpDesc").innerText = `Enter the 6-digit SMS code sent from SIM ${selectedSimSlot + 1} to +91 ${phone}.`;
-      sendSimSmsNow(phone, generatedOTP);
+      const sent = await sendFirebasePhoneOtp(phone);
+      if (sent) {
+        switchAuthMode("signup_otp");
+        document.getElementById("signupOtpDesc").innerText = `Enter the 6-digit Firebase SMS code sent to +91 ${phone}.`;
+        showAuthMsg(`✅ Firebase SMS OTP sent to +91 ${phone}`, false);
+      }
     }
 
     async function verifySignupOtp() {
       const code = document.getElementById("signupOtpInput").value.trim();
-      if (code === generatedOTP && generatedOTP !== "" && pendingSignupAccount) {
+      if (!code || !pendingSignupAccount) return showAuthMsg("Enter the 6-digit SMS code.");
+
+      const ok = await confirmFirebasePhoneOtp(code);
+      if (ok) {
         await saveAccountEverywhere(pendingSignupAccount);
         pendingNewId = pendingSignupAccount.studentId;
         document.getElementById("newGeneratedIdText").innerText = pendingNewId;
         document.getElementById("signupOtpInput").value = "";
         switchAuthMode("id_created");
-      } else {
-        showAuthMsg("❌ Invalid 6-digit SMS code. Check Messages on +91 " + (pendingSignupAccount?.phone || ""));
       }
     }
 
@@ -1171,34 +1256,36 @@
         return showAuthMsg("Account not found! Check your Student ID / Phone Number or create a new account.");
       }
       if (matchedAccount.password !== passInput) {
-        return showAuthMsg("Incorrect Password! Tap 'Forgot password?' to reset via SIM SMS OTP.");
+        return showAuthMsg("Incorrect Password! Tap 'Forgot password?' to reset via Firebase SMS OTP.");
       }
 
       if (matchedAccount.twoFactorEnabled) {
         pending2FAAccount = matchedAccount;
-        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-        switchAuthMode("2fa");
-        document.getElementById("twoFactorDesc").innerText = `Enter the 6-digit SMS code sent from SIM ${selectedSimSlot + 1} to +91 ${matchedAccount.phone}.`;
-        sendSimSmsNow(matchedAccount.phone, generatedOTP);
+        const sent = await sendFirebasePhoneOtp(matchedAccount.phone);
+        if (sent) {
+          switchAuthMode("2fa");
+          document.getElementById("twoFactorDesc").innerText = `Enter the 6-digit Firebase SMS code sent to +91 ${matchedAccount.phone}.`;
+          showAuthMsg(`✅ Firebase SMS OTP sent to +91 ${matchedAccount.phone}`, false);
+        }
         return;
       }
 
       completeLoginSession(matchedAccount);
     }
 
-    function resendTwoFactorSms() {
+    async function resendTwoFactorSms() {
       if (!pending2FAAccount) return;
-      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      sendSimSmsNow(pending2FAAccount.phone, generatedOTP);
+      await sendFirebasePhoneOtp(pending2FAAccount.phone);
     }
 
-    function verifyTwoFactorLogin() {
+    async function verifyTwoFactorLogin() {
       const code = document.getElementById("twoFactorInput").value.trim();
-      if (code === generatedOTP && generatedOTP !== "" && pending2FAAccount) {
+      if (!code || !pending2FAAccount) return showAuthMsg("Enter the 6-digit security code.");
+
+      const ok = await confirmFirebasePhoneOtp(code);
+      if (ok) {
         document.getElementById("twoFactorInput").value = "";
         completeLoginSession(pending2FAAccount);
-      } else {
-        showAuthMsg("❌ Invalid 6-digit code. Check Messages on +91 " + (pending2FAAccount?.phone || ""));
       }
     }
 
@@ -1226,20 +1313,23 @@
       }
 
       otpTargetAccount = acc;
-      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      document.getElementById("otpStep1").classList.add("hidden");
-      document.getElementById("otpStep2").classList.remove("hidden");
-      sendSimSmsNow(phone, generatedOTP);
+      const sent = await sendFirebasePhoneOtp(phone);
+      if (sent) {
+        document.getElementById("otpStep1").classList.add("hidden");
+        document.getElementById("otpStep2").classList.remove("hidden");
+        showAuthMsg(`✅ Firebase SMS OTP sent to <b>+91 ${phone}</b>`, false);
+      }
     }
 
-    function verifyOTP() {
+    async function verifyOTP() {
       const entered = document.getElementById("otpInput").value.trim();
-      if (entered === generatedOTP && generatedOTP !== "") {
-        showAuthMsg("✅ SMS Code Verified! Enter your new password below.", false);
+      if (!entered) return showAuthMsg("Enter the 6-digit SMS code.");
+
+      const ok = await confirmFirebasePhoneOtp(entered);
+      if (ok) {
+        showAuthMsg("✅ Firebase SMS Code Verified! Enter your new password below.", false);
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.remove("hidden");
-      } else {
-        showAuthMsg("❌ Wrong SMS code! Check Messages on +91 " + (otpTargetAccount?.phone || ""));
       }
     }
 
@@ -1356,7 +1446,7 @@
       document.getElementById("editBtech").value = acc.btech.startsWith("Tap") ? "" : acc.btech;
 
       document.getElementById("profile2faToggle").classList.toggle("on", !!acc.twoFactorEnabled);
-      document.getElementById("profile2faPhoneLabel").innerText = `Sends 6-digit SMS to +91 ${acc.phone} on login`;
+      document.getElementById("profile2faPhoneLabel").innerText = `Sends Firebase SMS to +91 ${acc.phone} on login`;
 
       if (acc.reminderTime) {
         document.getElementById("attReminderTime").value = acc.reminderTime;
