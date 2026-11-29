@@ -10,7 +10,7 @@
       --primary: #1a73e8;
       --bg: #eef2f7;
       --card: #ffffff;
-      --text: #1f2937;
+      --text: #111827;
       --muted: #6b7280;
       --green: #16a34a;
       --red: #dc2626;
@@ -32,82 +32,83 @@
       padding-bottom: 24px;
     }
 
-    /* Auth Screens */
-    .auth-container {
-      min-height: calc(100vh - 50px); display: flex; flex-direction: column; justify-content: center;
-      padding: 18px;
+    /* Instagram-Style Clean Login & Registration */
+    .ig-auth-wrap {
+      min-height: calc(100vh - 50px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px 18px;
+      background: #ffffff;
+      border-radius: 28px;
+      margin: 0 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     }
-    .auth-card {
-      background: var(--card); border-radius: 28px; padding: 24px 20px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.07);
+    .ig-top { text-align: center; margin-top: 14px; }
+    .ig-logo {
+      width: 76px; height: 76px; border-radius: 22px; object-fit: cover;
+      border: 1.5px solid var(--border); box-shadow: 0 6px 16px rgba(0,0,0,0.08);
     }
-    .app-logo-wrap { text-align: center; margin-bottom: 16px; }
-    .app-logo-wrap img {
-      width: 74px; height: 74px; border-radius: 20px; object-fit: cover;
-      border: 2px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    .ig-brand {
+      font-size: 24px; font-weight: 900; letter-spacing: 0.8px; margin-top: 10px;
+      background: linear-gradient(45deg, #1a73e8, #7c3aed);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .app-logo-wrap h2 { margin-top: 8px; font-size: 21px; color: var(--primary); letter-spacing: 0.5px; }
-    .app-logo-wrap p { font-size: 13px; color: var(--muted); }
+    .ig-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
-    /* Sign In / Registration Switcher */
-    .auth-switcher {
-      display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9;
-      padding: 4px; border-radius: 14px; margin-bottom: 16px;
+    .ig-input {
+      width: 100%; padding: 14px 15px; border: 1.5px solid #e2e8f0;
+      background: #f8fafc; border-radius: 14px; font-size: 15px;
+      margin-bottom: 12px; outline: none; transition: 0.2s;
     }
-    .auth-tab-btn {
-      padding: 10px; border: none; border-radius: 11px; font-size: 14px;
-      font-weight: 700; cursor: pointer; background: transparent; color: var(--muted);
-      transition: 0.2s;
-    }
-    .auth-tab-btn.active {
-      background: #ffffff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
+    .ig-input:focus { border-color: var(--primary); background: #ffffff; }
 
-    .input-group { margin-bottom: 13px; }
-    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
-    .input-group input {
-      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
-      border-radius: 13px; font-size: 15px; outline: none; transition: 0.2s;
+    .ig-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #1a73e8, #2563eb); color: #fff;
+      font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(26,115,232,0.28);
     }
-    .input-group input:focus { border-color: var(--primary); }
+    .ig-btn:active { transform: scale(0.98); }
 
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 14px;
-      background: var(--primary); color: #fff; font-size: 15px; font-weight: 600;
-      cursor: pointer; transition: 0.2s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
-    .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; border-radius: 10px; }
-
-    .skip-bottom-btn {
-      width: 100%; margin-top: 14px; padding: 11px; border-radius: 14px;
-      border: 1.5px dashed #cbd5e1; background: #f8fafc; color: #475569;
-      font-size: 14px; font-weight: 600; cursor: pointer;
+    .ig-outline-btn {
+      width: 100%; padding: 13px; border: 1.5px solid var(--primary);
+      border-radius: 14px; background: #ffffff; color: var(--primary);
+      font-size: 14px; font-weight: 700; cursor: pointer;
     }
 
-    .auth-links {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 12px; font-size: 13px;
+    .ig-divider {
+      display: flex; align-items: center; text-align: center;
+      margin: 18px 0; color: #9ca3af; font-size: 12px; font-weight: 700;
     }
-    .link-btn { color: var(--primary); font-weight: 600; cursor: pointer; background: none; border: none; font-size: 13px; }
-    .error-msg { color: var(--red); font-size: 13px; margin-bottom: 10px; text-align: center; background: #fef2f2; padding: 8px; border-radius: 10px; }
-    .success-msg { color: var(--green); font-size: 13px; margin-bottom: 10px; text-align: center; background: #f0fdf4; padding: 10px; border-radius: 10px; border: 1px solid #bbf7d0; }
+    .ig-divider::before, .ig-divider::after {
+      content: ""; flex: 1; border-bottom: 1px solid #e5e7eb;
+    }
+    .ig-divider span { padding: 0 12px; }
+
+    /* Saved Accounts List (Instagram Switch Account Style) */
+    .saved-acc-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border: 1.5px solid #e5e7eb; border-radius: 16px;
+      margin-bottom: 8px; background: #f8fafc; cursor: pointer;
+    }
+    .saved-acc-left { display: flex; align-items: center; gap: 10px; }
+    .saved-acc-left img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+
+    .error-msg { color: var(--red); font-size: 13px; margin-bottom: 12px; text-align: center; background: #fef2f2; padding: 9px; border-radius: 12px; }
+    .success-msg { color: var(--green); font-size: 13px; margin-bottom: 12px; text-align: center; background: #f0fdf4; padding: 10px; border-radius: 12px; border: 1px solid #bbf7d0; }
 
     .id-reveal-box {
       background: linear-gradient(135deg, #eff6ff, #dbeafe);
-      border: 2px solid #93c5fd;
-      border-radius: 18px;
-      padding: 18px;
-      text-align: center;
-      margin: 14px 0;
+      border: 2px solid #93c5fd; border-radius: 18px;
+      padding: 18px; text-align: center; margin: 14px 0;
     }
-    .id-reveal-box .id-num {
-      font-size: 28px;
-      font-weight: 900;
-      color: #1d4ed8;
-      letter-spacing: 2px;
-      margin: 6px 0;
+    .id-reveal-box .id-num { font-size: 28px; font-weight: 900; color: #1d4ed8; letter-spacing: 2px; margin: 6px 0; }
+
+    .skip-bottom-btn {
+      width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px;
+      border: 1.5px dashed #cbd5e1; background: #f8fafc; color: #475569;
+      font-size: 14px; font-weight: 600; cursor: pointer;
     }
 
     /* Top Header */
@@ -130,7 +131,7 @@
       border: 1.5px solid var(--primary); cursor: pointer;
     }
 
-    /* Google Classroom Side Drawer */
+    /* Side Drawer */
     .drawer-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90;
       opacity: 0; pointer-events: none; transition: 0.25s;
@@ -183,7 +184,7 @@
     }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Always Visible 3 Education Cards */
+    /* 3 Education Banners */
     .edu-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
     .edu-banner {
       border-radius: 20px; padding: 14px 16px; color: #fff;
@@ -218,7 +219,7 @@
     .cal-cell.locked { background: #f1f5f9; color: #9ca3af; cursor: not-allowed; opacity: 0.55; }
     .cal-mark { font-size: 12px; line-height: 1; margin-top: 2px; }
 
-    /* Attendance Bar Graph */
+    /* Attendance Graph */
     .graph-bars {
       display: flex; align-items: flex-end; justify-content: space-around;
       height: 140px; padding: 16px 8px 6px; background: #f8fafc; border-radius: 14px; margin-top: 10px;
@@ -228,7 +229,7 @@
     .bar-label { font-size: 11px; font-weight: 600; margin-top: 6px; color: var(--muted); }
     .bar-val { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
 
-    /* GEMINI STYLE AI UI (ZERO API KEY POPUPS) */
+    /* Gemini AI UI */
     .gemini-shell {
       display: flex; flex-direction: column; height: calc(100vh - 175px);
       background: #ffffff; border-radius: 26px; border: 1px solid #e5e7eb;
@@ -247,7 +248,6 @@
       flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;
       background: #ffffff;
     }
-    .gem-hero { padding: 14px 4px 6px; }
     .gem-hero h2 {
       font-size: 24px; font-weight: 800;
       background: linear-gradient(90deg, #1d4ed8, #7c3aed, #db2777);
@@ -276,7 +276,6 @@
       width: 36px; height: 36px; border-radius: 50%; border: none;
       background: #ffffff; color: #1f2937; font-size: 20px; font-weight: 700;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
     }
     .gem-input-bar input[type="text"] {
       flex: 1; background: transparent; border: none; font-size: 14px; outline: none; color: #111827;
@@ -287,13 +286,15 @@
       font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
-    /* Certificates & ID Vault */
+    /* Documents & Certificates */
     .doc-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 12px; background: #f8fafc; border-radius: 12px; margin-bottom: 8px;
       border: 1px solid var(--border);
     }
-    .doc-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; margin-right: 10px; }
+    .doc-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; margin-right: 10px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
 
     /* Modal */
     .modal {
@@ -309,128 +310,98 @@
 <body>
 <div class="iphone-frame">
 
-  <!-- ==================== 1. FIRST PAGE: SIGN IN OR REGISTRATION (NO SKIP HERE) ==================== -->
-  <div id="authSection" class="auth-container">
-    <div class="auth-card">
-      <div class="app-logo-wrap">
-        <img src="ic_launcher.jpg" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
-        <h2>STUDENT APP</h2>
-        <p id="authSubtitle">Permanent ID: <b id="authDeviceIdBadge"></b></p>
-      </div>
+  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN & REGISTRATION ==================== -->
+  <div id="authSection" class="ig-auth-wrap">
+    <div class="ig-top">
+      <img src="ic_launcher.jpg" class="ig-logo" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
+      <div class="ig-brand">STUDENT</div>
+      <p class="ig-sub" id="authSubtitle">Log in with Student ID or Phone Number</p>
+    </div>
 
-      <div class="auth-switcher" id="authSwitcher">
-        <button type="button" id="tabBtnLogin" class="auth-tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
-        <button type="button" id="tabBtnRegister" class="auth-tab-btn" onclick="switchAuthMode('register')">Registration</button>
-      </div>
-
+    <div style="margin: 14px 0;">
       <div id="authError" class="error-msg hidden"></div>
       <div id="authSuccess" class="success-msg hidden"></div>
 
-      <!-- SIGN IN FORM (ID & PASSWORD) -->
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="input-group">
-          <label>Permanent Student ID</label>
-          <input type="text" id="loginIdentifier" placeholder="Enter your 8-digit Student ID" required />
-        </div>
-        <div class="input-group">
-          <label>Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter Password" required />
-        </div>
-        <button type="submit" class="btn">Sign In</button>
-        <div class="auth-links">
-          <button type="button" class="link-btn" onclick="switchAuthMode('forgot')">Forgot Password?</button>
-          <button type="button" class="link-btn" onclick="switchAuthMode('register')">New User? Register →</button>
-        </div>
-      </form>
-
-      <!-- REGISTRATION FORM (1 PERMANENT ID PER PHONE) -->
-      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
-        <div class="input-group">
-          <label>Phone Number (For SMS OTP)</label>
-          <input type="tel" id="regPhone" placeholder="Enter 10-digit Phone Number" required />
-        </div>
-        <div class="input-group">
-          <label>Password</label>
-          <input type="password" id="regPassword" placeholder="Create Password" required />
-        </div>
-        <div class="input-group">
-          <label>Confirm Password</label>
-          <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required />
-        </div>
-        <button type="submit" class="btn">Register & Get Permanent ID</button>
-      </form>
-
-      <!-- PERMANENT ID REVEAL -->
-      <div id="idGeneratedBox" class="hidden">
-        <div class="id-reveal-box">
-          <p style="font-size:13px; color:#1e3a8a; font-weight:600;">Your Permanent Phone Student ID:</p>
-          <div class="id-num" id="newGeneratedIdText">83626278</div>
-          <p style="font-size:12px; color:#475569;">This ID is permanently locked to your phone and synced to cloud backup. Sign in with this ID & password.</p>
-        </div>
-        <button type="button" class="btn" onclick="proceedToSignInWithId()">Proceed to Sign In →</button>
+      <!-- Saved Accounts Quick Switcher (Like Instagram) -->
+      <div id="savedAccountsContainer" class="hidden" style="margin-bottom: 14px;">
+        <div style="font-size:12px; font-weight:700; color:#6b7280; margin-bottom:6px;">Saved Accounts on this Phone:</div>
+        <div id="savedAccountsList"></div>
+        <div class="ig-divider"><span>OR LOG IN WITH ANOTHER ID / PHONE</span></div>
       </div>
 
-      <!-- FORGOT PASSWORD -> PHONE MESSAGES SMS OTP -> NEW PASSWORD -->
+      <!-- INSTAGRAM LOGIN FORM (Accepts ANY Student ID OR ANY Phone Number + Password) -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <input type="text" id="loginIdentifier" class="ig-input" placeholder="Student ID or Phone Number" required />
+        <input type="password" id="loginPassword" class="ig-input" placeholder="Password" required />
+        <button type="submit" class="ig-btn">Log In</button>
+
+        <div style="text-align:center; margin-top:14px;">
+          <button type="button" onclick="switchAuthMode('forgot')" style="background:none; border:none; color:#1a73e8; font-size:13px; font-weight:600; cursor:pointer;">Forgot password?</button>
+        </div>
+      </form>
+
+      <!-- INSTAGRAM REGISTRATION FORM -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <input type="tel" id="regPhone" class="ig-input" placeholder="Phone Number (10 digits)" required />
+        <input type="password" id="regPassword" class="ig-input" placeholder="Create Password" required />
+        <input type="password" id="regConfirmPassword" class="ig-input" placeholder="Confirm Password" required />
+        <button type="submit" class="ig-btn">Sign Up & Get Student ID</button>
+      </form>
+
+      <!-- UNIQUE STUDENT ID GENERATED SCREEN -->
+      <div id="idGeneratedBox" class="hidden">
+        <div class="id-reveal-box">
+          <p style="font-size:13px; color:#1e3a8a; font-weight:600;">Account Created! Your Student ID is:</p>
+          <div class="id-num" id="newGeneratedIdText">83626278</div>
+          <p style="font-size:12px; color:#475569;">Log in from any phone using this <b>Student ID</b> (or your <b>Phone Number</b>) and Password.</p>
+        </div>
+        <button type="button" class="ig-btn" onclick="proceedToSignInWithId()">Continue to Log In →</button>
+      </div>
+
+      <!-- FORGOT PASSWORD -> SMS OTP TO ANY REGISTERED PHONE NUMBER -->
       <div id="forgotForm" class="hidden">
         <div id="otpStep1">
-          <div class="input-group">
-            <label>Registered Phone Number</label>
-            <input type="tel" id="forgotPhone" placeholder="Enter 10-digit Phone Number" />
-          </div>
-          <button type="button" class="btn" onclick="sendOTP()">Send SMS OTP to Phone</button>
+          <input type="tel" id="forgotPhone" class="ig-input" placeholder="Enter Registered Phone Number" />
+          <button type="button" class="ig-btn" onclick="sendOTP()">Send SMS OTP</button>
         </div>
 
         <div id="otpStep2" class="hidden">
-          <div class="input-group">
-            <label>Enter 4-Digit SMS OTP (Check Phone Messages / Notification)</label>
-            <input type="number" id="otpInput" placeholder="Enter 4-digit OTP" />
-          </div>
-          <button type="button" class="btn" onclick="verifyOTP()">Verify OTP</button>
+          <input type="number" id="otpInput" class="ig-input" placeholder="Enter 4-Digit SMS OTP" />
+          <button type="button" class="ig-btn" onclick="verifyOTP()">Verify OTP</button>
         </div>
 
         <div id="otpStep3" class="hidden">
-          <div class="input-group">
-            <label>New Password</label>
-            <input type="password" id="newResetPassword" placeholder="Enter New Password" />
-          </div>
-          <button type="button" class="btn" onclick="resetPassword()">Update Password</button>
+          <input type="password" id="newResetPassword" class="ig-input" placeholder="Enter New Password" />
+          <button type="button" class="ig-btn" onclick="resetPassword()">Save New Password</button>
         </div>
 
-        <div class="auth-links" style="justify-content:center;">
-          <button type="button" class="link-btn" onclick="switchAuthMode('login')">← Back to Sign In</button>
+        <div style="text-align:center; margin-top:14px;">
+          <button type="button" onclick="switchAuthMode('login')" style="background:none; border:none; color:#1a73e8; font-size:13px; font-weight:600; cursor:pointer;">← Back to Log In</button>
         </div>
       </div>
+    </div>
+
+    <!-- Bottom Create New Account / Log In Switcher (Instagram Style) -->
+    <div>
+      <div class="ig-divider"><span>OR</span></div>
+      <button type="button" id="bottomToggleAuthBtn" class="ig-outline-btn" onclick="toggleLoginRegister()">Create new account</button>
     </div>
   </div>
 
-  <!-- ==================== 2. FIRST-TIME EDUCATION SETUP (ONLY SCREEN WITH SKIP) ==================== -->
-  <div id="eduSetupSection" class="auth-container hidden">
-    <div class="auth-card">
-      <div class="app-logo-wrap">
-        <h2>Academic Profile Setup</h2>
-        <p>Enter your School, Inter & B.Tech details</p>
-      </div>
-      <form onsubmit="saveEducationDetails(event)">
-        <div class="input-group">
-          <label>Student Full Name</label>
-          <input type="text" id="setupName" placeholder="e.g. Arun Reddy" required />
-        </div>
-        <div class="input-group">
-          <label>School (10th) Name & CGPA / %</label>
-          <input type="text" id="setupSchool" placeholder="e.g. Mother Model School - 9.5 CGPA" required />
-        </div>
-        <div class="input-group">
-          <label>Intermediate (12th) College & Marks / %</label>
-          <input type="text" id="setupInter" placeholder="e.g. SR Junior College - 96.6%" required />
-        </div>
-        <div class="input-group">
-          <label>B.Tech College, Branch & CGPA</label>
-          <input type="text" id="setupBtech" placeholder="e.g. Chettinad College - CSE" required />
-        </div>
-        <button type="submit" class="btn">Save & Enter Dashboard</button>
-      </form>
-      <button type="button" class="skip-bottom-btn" onclick="skipEducationSetup()">Skip for Now →</button>
+  <!-- ==================== 2. EDUCATION SETUP (WITH SKIP) ==================== -->
+  <div id="eduSetupSection" class="ig-auth-wrap hidden">
+    <div class="ig-top">
+      <div class="ig-brand">Academic Setup</div>
+      <p class="ig-sub">Add School, Inter & B.Tech details (or Skip)</p>
     </div>
+    <form onsubmit="saveEducationDetails(event)">
+      <input type="text" id="setupName" class="ig-input" placeholder="Student Full Name" required />
+      <input type="text" id="setupSchool" class="ig-input" placeholder="School (10th) Name & CGPA / %" required />
+      <input type="text" id="setupInter" class="ig-input" placeholder="Intermediate (12th) College & Marks / %" required />
+      <input type="text" id="setupBtech" class="ig-input" placeholder="B.Tech College, Branch & CGPA" required />
+      <button type="submit" class="ig-btn">Save & Open App</button>
+    </form>
+    <button type="button" class="skip-bottom-btn" onclick="skipEducationSetup()">Skip for Now →</button>
   </div>
 
   <!-- ==================== 3. MAIN STUDENT APP ==================== -->
@@ -444,7 +415,7 @@
       <img src="ic_launcher.jpg" class="top-avatar" onclick="openEducationPage('all')" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
     </header>
 
-    <!-- Google Classroom Side Drawer -->
+    <!-- Side Drawer -->
     <div id="drawerOverlay" class="drawer-overlay" onclick="toggleDrawer(false)"></div>
     <aside id="sideDrawer" class="drawer">
       <div class="drawer-header">
@@ -459,11 +430,11 @@
         <div class="drawer-item" data-nav="attendance" onclick="navigateTab('attendance')">📅 Attendance & Reminders</div>
         <div class="drawer-item" data-nav="studentai" onclick="navigateTab('studentai')">✨ Gemini Student AI</div>
         <div class="drawer-divider"></div>
-        <div class="drawer-item" data-nav="vault" onclick="navigateTab('vault')">🗂️ Certificates & ID Vault</div>
+        <div class="drawer-item" data-nav="vault" onclick="navigateTab('vault')">🗂️ All Certificates & IDs</div>
         <div class="drawer-item" data-nav="tools" onclick="navigateTab('tools')">🎓 CGPA & Exam Countdown</div>
         <div class="drawer-item" data-nav="profile" onclick="openEducationPage('all')">👤 Full Profile & Details</div>
         <div class="drawer-divider"></div>
-        <div class="drawer-item" style="color:var(--red);" onclick="logoutUser()">🚪 Logout</div>
+        <div class="drawer-item" style="color:var(--red);" onclick="logoutUser()">🔄 Switch Account / Log Out</div>
       </div>
     </aside>
 
@@ -482,31 +453,31 @@
       <!-- TAB 1: HOME DASHBOARD -->
       <section id="tab-home">
         <h2 style="font-size:21px; margin-bottom:2px;">Hello, <span id="dashStudentName">Student</span> 👋</h2>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Permanent ID: <b id="dashBackupId"></b> • Cloud Synced</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Student ID: <b id="dashBackupId"></b> • Cloud Backed Up</p>
 
-        <!-- Clicking B.Tech opens ONLY B.Tech page; Inter opens ONLY Inter; School opens ONLY School -->
+        <!-- Clicking B.Tech opens ONLY B.Tech details + B.Tech Certificates; Inter -> Inter; School -> School -->
         <div class="edu-grid">
           <div class="edu-banner edu-btech" onclick="openEducationPage('btech')">
             <div>
-              <small>B.Tech Details</small>
+              <small>B.Tech Details & Certificates</small>
               <h3 id="cardBtech">Tap to add B.Tech</h3>
-              <p>Tap to view/edit B.Tech & Attendance</p>
+              <p>Tap to view B.Tech details & documents</p>
             </div>
             <span class="edu-badge">B.Tech</span>
           </div>
           <div class="edu-banner edu-inter" onclick="openEducationPage('inter')">
             <div>
-              <small>Intermediate (12th)</small>
+              <small>Intermediate (12th) & Certificates</small>
               <h3 id="cardInter">Tap to add Inter</h3>
-              <p>Tap to view/edit Inter details</p>
+              <p>Tap to view Inter details & documents</p>
             </div>
             <span class="edu-badge">Inter</span>
           </div>
           <div class="edu-banner edu-school" onclick="openEducationPage('school')">
             <div>
-              <small>School (10th SSC)</small>
+              <small>School (10th SSC) & Certificates</small>
               <h3 id="cardSchool">Tap to add School</h3>
-              <p>Tap to view/edit School details</p>
+              <p>Tap to view School details & documents</p>
             </div>
             <span class="edu-badge">10th</span>
           </div>
@@ -544,13 +515,13 @@
         </div>
       </section>
 
-      <!-- TAB 2: ATTENDANCE (ONLY UP TO TODAY'S DATE + SCHEDULED NOTIFICATION REMINDER) -->
+      <!-- TAB 2: ATTENDANCE (UP TO TODAY'S DATE + SCHEDULED NOTIFICATION) -->
       <section id="tab-attendance" class="hidden">
         <div class="card">
           <div class="cal-header">
-            <button class="btn btn-sm btn-outline" onclick="changeMonth(-1)">◀</button>
+            <button class="btn-sm btn-outline" onclick="changeMonth(-1)">◀</button>
             <h3 id="calMonthYear" style="font-size:16px;">Attendance</h3>
-            <button class="btn btn-sm btn-outline" onclick="changeMonth(1)">▶</button>
+            <button class="btn-sm btn-outline" onclick="changeMonth(1)">▶</button>
           </div>
           <p style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px;">
             Tap up to today's date: 1st = <b style="color:var(--green);">✔️ Present</b> | 2nd = <b style="color:var(--red);">❌ Absent</b> | 3rd = Clear
@@ -558,15 +529,14 @@
           <div class="cal-grid" id="calendarGrid"></div>
         </div>
 
-        <!-- Daily Attendance Notification Scheduler -->
         <div class="card">
           <div class="card-title">🔔 Daily Attendance Notification Time</div>
           <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-            Set a daily alarm time to receive a phone notification reminding you to mark Present/Absent:
+            Set your daily schedule time to get a phone notification reminder:
           </p>
           <div style="display:flex; gap:8px; align-items:center;">
             <input type="time" id="attReminderTime" value="16:30" style="flex:1; padding:10px; border-radius:12px; border:1.5px solid var(--border); font-size:15px;" />
-            <button class="btn btn-sm" onclick="saveAttendanceReminder()">Set Alert</button>
+            <button class="btn-sm" onclick="saveAttendanceReminder()">Set Alert</button>
           </div>
           <p id="reminderStatusText" style="margin-top:8px; font-size:12px; font-weight:600; color:var(--green);"></p>
         </div>
@@ -597,7 +567,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: GEMINI STUDENT AI (NO API KEY POPUP, BUILT-IN MULTI-MODEL + PHOTO/FILE UPLOAD) -->
+      <!-- TAB 3: GEMINI STUDENT AI -->
       <section id="tab-studentai" class="hidden">
         <div class="gemini-shell">
           <div class="gemini-top">
@@ -625,33 +595,31 @@
           <input type="file" id="aiFilePicker" class="hidden" accept="image/*,.pdf,.txt,.py,.java,.c,.cpp,.js,.html" onchange="handleAiFileSelect(event)" />
 
           <div class="gem-input-bar">
-            <button type="button" class="gem-plus-btn" title="Upload Photo or File" onclick="document.getElementById('aiFilePicker').click()">+</button>
+            <button type="button" class="gem-plus-btn" onclick="document.getElementById('aiFilePicker').click()">+</button>
             <input type="text" id="aiPromptInput" placeholder="Ask Gemini or upload photo/file..." onkeypress="if(event.key==='Enter') sendToStudentAI()" />
             <button type="button" class="gem-send-btn" onclick="sendToStudentAI()">➤</button>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: CERTIFICATES & IDS VAULT -->
+      <!-- TAB 4: ALL CERTIFICATES & IDS VAULT -->
       <section id="tab-vault" class="hidden">
         <div class="card">
-          <div class="card-title">🗂️ Student Certificates & ID Cards</div>
-          <div class="input-group">
-            <label>Document Title (e.g. 10th Memo, Inter Memo, Aadhar, College ID)</label>
-            <input type="text" id="docTitleInput" placeholder="Enter Document Name" />
-          </div>
-          <div class="input-group">
-            <label>Select Photo / Certificate Image</label>
-            <input type="file" id="docFileInput" accept="image/*" />
-          </div>
-          <button class="btn" onclick="uploadStudentDoc()">Save to Vault (Cloud Synced)</button>
+          <div class="card-title">🗂️ Upload Certificate or ID Card</div>
+          <select id="docCategorySelect" class="ig-input">
+            <option value="btech">B.Tech Certificate / ID / Memo</option>
+            <option value="inter">Intermediate (12th) Memo / Certificate</option>
+            <option value="school">School (10th SSC) Memo / Certificate</option>
+            <option value="other">Aadhar / Personal ID</option>
+          </select>
+          <input type="text" id="docTitleInput" class="ig-input" placeholder="Document Title (e.g. 2-1 Sem Marks Memo)" />
+          <input type="file" id="docFileInput" class="ig-input" accept="image/*" />
+          <button class="ig-btn" onclick="uploadStudentDoc('vault')">Save Document</button>
         </div>
 
         <div class="card">
-          <div class="card-title">Saved Documents</div>
-          <div id="docListContainer">
-            <p style="font-size:13px; color:var(--muted);">No certificates or IDs uploaded yet.</p>
-          </div>
+          <div class="card-title">All Saved Documents</div>
+          <div id="docListContainer"></div>
         </div>
       </section>
 
@@ -663,7 +631,7 @@
             <input type="number" id="prevCgpa" step="0.01" placeholder="Current CGPA (e.g. 7.1)" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
             <input type="number" id="completedSems" placeholder="Completed Sems (e.g. 3)" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
             <input type="number" id="targetCgpa" step="0.01" placeholder="Target CGPA (e.g. 7.8)" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
-            <button class="btn btn-sm" onclick="calculateTargetSgpa()">Calculate</button>
+            <button class="btn-sm" onclick="calculateTargetSgpa()">Calculate</button>
           </div>
           <p id="cgpaResult" style="font-size:13px; font-weight:600; color:var(--primary);"></p>
         </div>
@@ -671,17 +639,17 @@
         <div class="card">
           <div class="card-title">⏳ Exam Countdown Reminder</div>
           <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <input type="text" id="examNameInput" placeholder="Exam Name (e.g. Sem Exams)" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border);" />
+            <input type="text" id="examNameInput" placeholder="Exam Name" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border);" />
             <input type="date" id="examDateInput" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
           </div>
-          <button class="btn btn-sm" onclick="saveExamDate()">Set Countdown</button>
+          <button class="btn-sm" onclick="saveExamDate()">Set Countdown</button>
           <p id="examCountdownText" style="margin-top:10px; font-size:14px; font-weight:700; color:var(--green);"></p>
         </div>
       </section>
 
-      <!-- TAB 6: DYNAMIC SECTION PAGE (B.TECH / INTER / SCHOOL) WITH ATTENDANCE CARD AT TOP -->
+      <!-- TAB 6: DYNAMIC B.TECH / INTER / SCHOOL PAGE WITH ATTENDANCE & RELATED CERTIFICATES -->
       <section id="tab-profile" class="hidden">
-        <!-- Replaced "Your Backup Account ID" box with Attendance Summary Card -->
+        <!-- Attendance Card in place of Backup ID -->
         <div class="card" onclick="navigateTab('attendance')" style="cursor:pointer; background:linear-gradient(135deg,#eff6ff,#dbeafe); border:1px solid #bfdbfe;">
           <div class="card-title" style="margin-bottom:4px;">
             <span style="color:#1e3a8a;">📅 Attendance Overview</span>
@@ -690,30 +658,40 @@
           <p id="profileAttSub" style="font-size:13px; color:#1e40af;">Tap here to mark or check daily Attendance →</p>
         </div>
 
+        <!-- Education Details Form -->
         <div class="card">
-          <div class="card-title" id="eduSectionTitle">👤 Edit Education Details</div>
+          <div class="card-title" id="eduSectionTitle">🎓 B.Tech Details</div>
 
-          <div class="input-group" id="groupName">
-            <label>Student Full Name</label>
-            <input type="text" id="editName" placeholder="Enter your name" />
+          <div id="groupName">
+            <label style="font-size:12px; font-weight:600; color:#374151;">Student Full Name</label>
+            <input type="text" id="editName" class="ig-input" placeholder="Enter your name" />
           </div>
 
-          <div class="input-group" id="groupBtech">
-            <label>B.Tech College, Branch & CGPA</label>
-            <input type="text" id="editBtech" placeholder="e.g. Chettinad College - CSE - 7.8 CGPA" />
+          <div id="groupBtech">
+            <label style="font-size:12px; font-weight:600; color:#374151;">B.Tech College, Branch & CGPA</label>
+            <input type="text" id="editBtech" class="ig-input" placeholder="e.g. Chettinad College - CSE - 7.8 CGPA" />
           </div>
 
-          <div class="input-group" id="groupInter">
-            <label>Intermediate (12th) College & Marks / %</label>
-            <input type="text" id="editInter" placeholder="e.g. SR Junior College - 96.6%" />
+          <div id="groupInter">
+            <label style="font-size:12px; font-weight:600; color:#374151;">Intermediate (12th) College & Marks / %</label>
+            <input type="text" id="editInter" class="ig-input" placeholder="e.g. SR Junior College - 96.6%" />
           </div>
 
-          <div class="input-group" id="groupSchool">
-            <label>School (10th SSC) Name & CGPA / %</label>
-            <input type="text" id="editSchool" placeholder="e.g. Mother Model School - 9.5 CGPA" />
+          <div id="groupSchool">
+            <label style="font-size:12px; font-weight:600; color:#374151;">School (10th SSC) Name & CGPA / %</label>
+            <input type="text" id="editSchool" class="ig-input" placeholder="e.g. Mother Model School - 9.5 CGPA" />
           </div>
 
-          <button class="btn" onclick="updateProfileDetails()">Save Details</button>
+          <button class="ig-btn" onclick="updateProfileDetails()">Save Details</button>
+        </div>
+
+        <!-- Section-Specific Certificates & Documents Card (B.Tech / Inter / School) -->
+        <div class="card">
+          <div class="card-title" id="sectionDocsTitle">📄 B.Tech Certificates & Documents</div>
+          <input type="text" id="secDocTitleInput" class="ig-input" placeholder="Certificate / Memo Name (e.g. B.Tech ID / Sem Memo)" />
+          <input type="file" id="secDocFileInput" class="ig-input" accept="image/*" />
+          <button class="ig-btn" style="background:linear-gradient(135deg,#0d9488,#0f766e); margin-bottom:14px;" onclick="uploadSectionDoc()">+ Upload Certificate / Document</button>
+          <div id="sectionDocsList"></div>
         </div>
       </section>
 
@@ -725,81 +703,121 @@
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="modalDocTitle" style="margin-bottom:10px;">Document</h3>
       <img id="modalDocImg" style="width:100%; border-radius:12px;" />
-      <button class="btn" style="margin-top:12px;" onclick="document.getElementById('docModal').classList.add('hidden')">Close</button>
+      <button class="ig-btn" style="margin-top:12px;" onclick="document.getElementById('docModal').classList.add('hidden')">Close</button>
     </div>
   </div>
 
 </div>
 
   <script>
-    // ==================== CLOUD SYNC + PERMANENT DEVICE ID BACKEND ====================
-    const CLOUD_DB_URL = "https://student-lms-cloud-default-rtdb.firebaseio.com/accounts";
+    // ==================== MULTI-USER CLOUD DATABASE (INSTAGRAM-STYLE ANY PHONE LOGIN) ====================
+    const CLOUD_ROOT = "https://student-lms-cloud-default-rtdb.firebaseio.com";
     let generatedOTP = "";
+    let otpTargetAccount = null;
     let currentTab = "home";
+    let currentEduSection = "btech";
     let viewDate = new Date();
+    let pendingNewId = "";
     let attachedAiFile = null;
+    let authMode = "login";
 
-    function getPermanentId() {
-      if (window.AndroidNative && typeof window.AndroidNative.getPermanentDeviceId === "function") {
-        const hwId = window.AndroidNative.getPermanentDeviceId();
-        localStorage.setItem("permanent_device_id", hwId);
-        return hwId;
-      }
-      let saved = localStorage.getItem("permanent_device_id");
-      if (!saved) {
-        saved = Math.floor(10000000 + Math.random() * 90000000).toString();
-        localStorage.setItem("permanent_device_id", saved);
-      }
-      return saved;
+    function cleanPhone(p) {
+      return (p || "").replace(/\D/g, "").slice(-10);
     }
 
-    async function cloudSaveAccount(acc) {
-      localStorage.setItem("acc_" + acc.studentId, JSON.stringify(acc));
+    // Save account under BOTH Student ID and Phone Number index in Cloud + LocalStorage
+    async function saveAccountEverywhere(acc) {
+      localStorage.setItem("acc_id_" + acc.studentId, JSON.stringify(acc));
+      if (acc.phone) {
+        localStorage.setItem("acc_phone_" + cleanPhone(acc.phone), acc.studentId);
+      }
+
+      // Add to saved accounts list on this phone (Instagram switcher)
+      let savedList = JSON.parse(localStorage.getItem("ig_saved_accounts") || "[]");
+      savedList = savedList.filter(item => item.studentId !== acc.studentId);
+      savedList.unshift({ studentId: acc.studentId, phone: acc.phone, name: acc.name || "Student" });
+      localStorage.setItem("ig_saved_accounts", JSON.stringify(savedList.slice(0, 5)));
+
       try {
-        await fetch(`${CLOUD_DB_URL}/${acc.studentId}.json`, {
+        await fetch(`${CLOUD_ROOT}/accounts/${acc.studentId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(acc)
         });
+        if (acc.phone) {
+          await fetch(`${CLOUD_ROOT}/phones/${cleanPhone(acc.phone)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(acc.studentId)
+          });
+        }
       } catch (e) {}
     }
 
-    async function cloudFetchAccount(studentId) {
+    // Lookup ANY account by either 8-digit Student ID OR 10-digit Phone Number across devices
+    async function findAccountByIdOrPhone(input) {
+      const trimmed = (input || "").trim();
+      if (!trimmed) return null;
+
+      let targetId = trimmed;
+      const digits = cleanPhone(trimmed);
+
+      // If user entered a 10-digit phone number, resolve it to Student ID first
+      if (digits.length === 10 && trimmed.length >= 10) {
+        let localMappedId = localStorage.getItem("acc_phone_" + digits);
+        try {
+          const pRes = await fetch(`${CLOUD_ROOT}/phones/${digits}.json`);
+          if (pRes.ok) {
+            const cloudId = await pRes.json();
+            if (cloudId) {
+              targetId = cloudId;
+              localStorage.setItem("acc_phone_" + digits, cloudId);
+            } else if (localMappedId) {
+              targetId = localMappedId;
+            }
+          } else if (localMappedId) {
+            targetId = localMappedId;
+          }
+        } catch (e) {
+          if (localMappedId) targetId = localMappedId;
+        }
+      }
+
+      // Fetch full account from Cloud first, fallback to LocalStorage
       try {
-        const res = await fetch(`${CLOUD_DB_URL}/${studentId}.json`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.studentId) {
-            localStorage.setItem("acc_" + studentId, JSON.stringify(data));
-            return data;
+        const aRes = await fetch(`${CLOUD_ROOT}/accounts/${targetId}.json`);
+        if (aRes.ok) {
+          const cloudAcc = await aRes.json();
+          if (cloudAcc && cloudAcc.studentId) {
+            localStorage.setItem("acc_id_" + targetId, JSON.stringify(cloudAcc));
+            return cloudAcc;
           }
         }
       } catch (e) {}
-      return JSON.parse(localStorage.getItem("acc_" + studentId) || "null");
+
+      return JSON.parse(localStorage.getItem("acc_id_" + targetId) || "null");
     }
 
     function getActiveAccount() {
       const activeId = localStorage.getItem("active_student_id");
       if (!activeId) return null;
-      return JSON.parse(localStorage.getItem("acc_" + activeId) || "null");
+      return JSON.parse(localStorage.getItem("acc_id_" + activeId) || "null");
     }
 
     async function mutateActiveAccount(fn) {
       const acc = getActiveAccount();
       if (!acc) return;
       fn(acc);
-      await cloudSaveAccount(acc);
+      await saveAccountEverywhere(acc);
     }
 
     window.onload = async function () {
-      const permId = getPermanentId();
-      document.getElementById("authDeviceIdBadge").innerText = permId;
-
+      renderSavedAccountsList();
       const isLoggedIn = localStorage.getItem("student_logged_in");
       const activeId = localStorage.getItem("active_student_id");
 
       if (isLoggedIn === "true" && activeId) {
-        const acc = await cloudFetchAccount(activeId);
+        const acc = await findAccountByIdOrPhone(activeId);
         if (acc) {
           if (!acc.educationSaved && !acc.educationSkipped) {
             showScreen("eduSetupSection");
@@ -820,8 +838,43 @@
       document.getElementById(id).classList.remove("hidden");
     }
 
-    // ==================== AUTH + REAL SMS OTP + CROSS-DEVICE LOGIN ====================
+    function renderSavedAccountsList() {
+      const savedList = JSON.parse(localStorage.getItem("ig_saved_accounts") || "[]");
+      const container = document.getElementById("savedAccountsContainer");
+      const listEl = document.getElementById("savedAccountsList");
+      if (savedList.length === 0) {
+        container.classList.add("hidden");
+        return;
+      }
+      container.classList.remove("hidden");
+      listEl.innerHTML = savedList.map(item => `
+        <div class="saved-acc-card" onclick="quickFillSavedAccount('${item.studentId}')">
+          <div class="saved-acc-left">
+            <img src="ic_launcher.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
+            <div>
+              <div style="font-size:14px; font-weight:700; color:#111827;">${escapeHtml(item.name || "Student")}</div>
+              <div style="font-size:11px; color:#6b7280;">ID: ${item.studentId} • ${item.phone || ""}</div>
+            </div>
+          </div>
+          <span style="font-size:12px; font-weight:700; color:#1a73e8;">Log In →</span>
+        </div>
+      `).join("");
+    }
+
+    function quickFillSavedAccount(studentId) {
+      switchAuthMode("login");
+      document.getElementById("loginIdentifier").value = studentId;
+      document.getElementById("loginPassword").focus();
+    }
+
+    // ==================== INSTAGRAM AUTH + MULTI-PHONE SMS OTP ====================
+    function toggleLoginRegister() {
+      if (authMode === "login") switchAuthMode("register");
+      else switchAuthMode("login");
+    }
+
     function switchAuthMode(mode) {
+      authMode = mode;
       document.getElementById("authError").classList.add("hidden");
       document.getElementById("authSuccess").classList.add("hidden");
       document.getElementById("loginForm").classList.add("hidden");
@@ -829,21 +882,28 @@
       document.getElementById("forgotForm").classList.add("hidden");
       document.getElementById("idGeneratedBox").classList.add("hidden");
 
-      document.getElementById("tabBtnLogin").classList.toggle("active", mode === "login");
-      document.getElementById("tabBtnRegister").classList.toggle("active", mode === "register");
-      document.getElementById("authSwitcher").classList.toggle("hidden", mode === "forgot" || mode === "id_created");
-
+      const bottomBtn = document.getElementById("bottomToggleAuthBtn");
       if (mode === "login") {
         document.getElementById("loginForm").classList.remove("hidden");
+        document.getElementById("authSubtitle").innerText = "Log in with Student ID or Phone Number";
+        bottomBtn.innerText = "Create new account";
+        bottomBtn.classList.remove("hidden");
       } else if (mode === "register") {
         document.getElementById("registerForm").classList.remove("hidden");
+        document.getElementById("authSubtitle").innerText = "Create a new Student account";
+        bottomBtn.innerText = "Already have an account? Log In";
+        bottomBtn.classList.remove("hidden");
       } else if (mode === "id_created") {
         document.getElementById("idGeneratedBox").classList.remove("hidden");
+        document.getElementById("authSubtitle").innerText = "Save your Student ID";
+        bottomBtn.classList.add("hidden");
       } else if (mode === "forgot") {
         document.getElementById("forgotForm").classList.remove("hidden");
         document.getElementById("otpStep1").classList.remove("hidden");
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.add("hidden");
+        document.getElementById("authSubtitle").innerText = "Reset password via Phone SMS OTP";
+        bottomBtn.classList.add("hidden");
       }
     }
 
@@ -863,24 +923,24 @@
 
     async function handleRegister(e) {
       e.preventDefault();
-      const phone = document.getElementById("regPhone").value.trim();
+      const phone = cleanPhone(document.getElementById("regPhone").value);
       const pass = document.getElementById("regPassword").value;
       const confirmPass = document.getElementById("regConfirmPassword").value;
 
-      if (phone.length < 10) return showAuthMsg("Please enter a valid 10-digit phone number.");
+      if (phone.length !== 10) return showAuthMsg("Please enter a valid 10-digit phone number.");
       if (pass !== confirmPass) return showAuthMsg("Passwords do not match!");
 
-      // Enforce 1 permanent ID per phone
-      const permId = getPermanentId();
-      const existing = await cloudFetchAccount(permId);
-      if (existing && existing.password) {
-        document.getElementById("loginIdentifier").value = permId;
+      showAuthMsg("Creating account...", false);
+      const existing = await findAccountByIdOrPhone(phone);
+      if (existing && existing.studentId) {
+        document.getElementById("loginIdentifier").value = existing.studentId;
         switchAuthMode("login");
-        return showAuthMsg(`This phone already has Permanent ID: <b>${permId}</b>. Please Sign In.`, false);
+        return showAuthMsg(`Phone ${phone} already has Student ID: <b>${existing.studentId}</b>. Please Log In.`, false);
       }
 
+      const studentId = Math.floor(10000000 + Math.random() * 90000000).toString();
       const newAcc = {
-        studentId: permId,
+        studentId,
         phone,
         password: pass,
         educationSaved: false,
@@ -894,34 +954,35 @@
         exam: null,
         reminderTime: "16:30"
       };
-      await cloudSaveAccount(newAcc);
+      await saveAccountEverywhere(newAcc);
 
-      document.getElementById("newGeneratedIdText").innerText = permId;
+      pendingNewId = studentId;
+      document.getElementById("newGeneratedIdText").innerText = studentId;
       switchAuthMode("id_created");
     }
 
     function proceedToSignInWithId() {
-      const permId = getPermanentId();
       switchAuthMode("login");
-      document.getElementById("loginIdentifier").value = permId;
-      showAuthMsg(`Enter your password to sign in with Permanent ID: <b>${permId}</b>`, false);
+      document.getElementById("loginIdentifier").value = pendingNewId;
+      showAuthMsg(`Enter your password to log in with ID: <b>${pendingNewId}</b>`, false);
     }
 
     async function handleLogin(e) {
       e.preventDefault();
-      const idInput = document.getElementById("loginIdentifier").value.trim();
+      const idOrPhone = document.getElementById("loginIdentifier").value.trim();
       const passInput = document.getElementById("loginPassword").value;
 
-      showAuthMsg("Verifying ID & Password...", false);
-      const matchedAccount = await cloudFetchAccount(idInput);
+      showAuthMsg("Logging in...", false);
+      const matchedAccount = await findAccountByIdOrPhone(idOrPhone);
 
       if (!matchedAccount) {
-        return showAuthMsg("Student ID not found! Please register first.");
+        return showAuthMsg("Account not found! Check your Student ID / Phone Number or create a new account.");
       }
       if (matchedAccount.password !== passInput) {
-        return showAuthMsg("Incorrect Password! Tap Forgot Password to reset via SMS OTP.");
+        return showAuthMsg("Incorrect Password! Tap 'Forgot password?' to reset via SMS OTP.");
       }
 
+      await saveAccountEverywhere(matchedAccount);
       localStorage.setItem("active_student_id", matchedAccount.studentId);
       localStorage.setItem("student_logged_in", "true");
 
@@ -933,22 +994,23 @@
       }
     }
 
-    // Real Phone Messages SMS + Notification OTP
+    // Works for ANY registered phone number (No device lock!)
     async function sendOTP() {
-      const phone = document.getElementById("forgotPhone").value.trim();
-      if (phone.length < 10) return showAuthMsg("Enter your 10-digit phone number.");
+      const phone = cleanPhone(document.getElementById("forgotPhone").value);
+      if (phone.length !== 10) return showAuthMsg("Enter a valid 10-digit registered phone number.");
 
-      const permId = getPermanentId();
-      const acc = await cloudFetchAccount(permId);
-      if (!acc || acc.phone !== phone) {
-        return showAuthMsg("Phone number does not match this device's registered account.");
+      showAuthMsg("Checking phone number...", false);
+      const acc = await findAccountByIdOrPhone(phone);
+      if (!acc) {
+        return showAuthMsg("No account found with this phone number. Tap 'Create new account' first.");
       }
 
+      otpTargetAccount = acc;
       generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
       if (window.AndroidNative && typeof window.AndroidNative.sendSmsOtp === "function") {
         window.AndroidNative.sendSmsOtp(phone, generatedOTP);
       }
-      showAuthMsg(`📩 OTP sent to your phone's Messages app & Notification bar for ${phone}`, false);
+      showAuthMsg(`📩 SMS OTP sent to <b>${phone}</b> (Check Phone Messages / Notification bar)`, false);
       document.getElementById("otpStep1").classList.add("hidden");
       document.getElementById("otpStep2").classList.remove("hidden");
     }
@@ -960,7 +1022,7 @@
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.remove("hidden");
       } else {
-        showAuthMsg("❌ Wrong OTP! Check your Messages app / Notification and try again.");
+        showAuthMsg("❌ Wrong OTP! Check your Messages app / Notification bar.");
       }
     }
 
@@ -968,28 +1030,30 @@
       const newPass = document.getElementById("newResetPassword").value;
       if (!newPass) return showAuthMsg("Please enter a new password.");
 
-      const permId = getPermanentId();
-      const acc = await cloudFetchAccount(permId);
-      if (acc) {
-        acc.password = newPass;
-        await cloudSaveAccount(acc);
+      if (otpTargetAccount) {
+        otpTargetAccount.password = newPass;
+        await saveAccountEverywhere(otpTargetAccount);
         switchAuthMode("login");
-        document.getElementById("loginIdentifier").value = acc.studentId;
-        showAuthMsg(`✅ Password reset! Sign in with ID <b>${acc.studentId}</b>`, false);
+        document.getElementById("loginIdentifier").value = otpTargetAccount.studentId;
+        showAuthMsg(`✅ Password updated! Log in with ID <b>${otpTargetAccount.studentId}</b> or Phone <b>${otpTargetAccount.phone}</b>`, false);
       }
     }
 
     function logoutUser() {
       localStorage.setItem("student_logged_in", "false");
       toggleDrawer(false);
+      renderSavedAccountsList();
       switchAuthMode("login");
       showScreen("authSection");
     }
 
-    // ==================== EDUCATION SECTION SPECIFIC NAVIGATION ====================
+    // ==================== B.TECH / INTER / SCHOOL SEPARATE PAGES + CERTIFICATES ====================
     function openEducationPage(sectionType) {
+      currentEduSection = sectionType;
       navigateTab("profile");
+
       const titleEl = document.getElementById("eduSectionTitle");
+      const docsTitleEl = document.getElementById("sectionDocsTitle");
       const gName = document.getElementById("groupName");
       const gBtech = document.getElementById("groupBtech");
       const gInter = document.getElementById("groupInter");
@@ -1002,20 +1066,25 @@
 
       if (sectionType === "btech") {
         titleEl.innerText = "🎓 B.Tech Details";
+        docsTitleEl.innerText = "📄 B.Tech Certificates & Documents";
         gBtech.classList.remove("hidden");
       } else if (sectionType === "inter") {
         titleEl.innerText = "📘 Intermediate (12th) Details";
+        docsTitleEl.innerText = "📄 Intermediate Certificates & Documents";
         gInter.classList.remove("hidden");
       } else if (sectionType === "school") {
         titleEl.innerText = "🏫 School (10th SSC) Details";
+        docsTitleEl.innerText = "📄 School (10th) Certificates & Documents";
         gSchool.classList.remove("hidden");
       } else {
         titleEl.innerText = "👤 Full Student & Education Details";
+        docsTitleEl.innerText = "📄 All Academic Certificates & Documents";
         gName.classList.remove("hidden");
         gBtech.classList.remove("hidden");
         gInter.classList.remove("hidden");
         gSchool.classList.remove("hidden");
       }
+      renderSectionDocs();
     }
 
     async function saveEducationDetails(e) {
@@ -1066,6 +1135,7 @@
 
       renderCalendar();
       renderDocs();
+      renderSectionDocs();
       loadExamCountdown();
     }
 
@@ -1084,6 +1154,53 @@
       });
       loadDashboardData();
       navigateTab("home");
+    }
+
+    // Upload certificate directly inside B.Tech / Inter / School page
+    async function uploadSectionDoc() {
+      const title = document.getElementById("secDocTitleInput").value.trim();
+      const fileInput = document.getElementById("secDocFileInput");
+      if (!title || !fileInput.files[0]) return;
+
+      const category = currentEduSection === "all" ? "btech" : currentEduSection;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        await mutateActiveAccount(acc => {
+          if (!acc.docs) acc.docs = [];
+          acc.docs.push({ id: Date.now(), category, title, img: e.target.result });
+        });
+        document.getElementById("secDocTitleInput").value = "";
+        fileInput.value = "";
+        renderSectionDocs();
+        renderDocs();
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function renderSectionDocs() {
+      const acc = getActiveAccount();
+      const allDocs = (acc && acc.docs) ? acc.docs : [];
+      const filtered = currentEduSection === "all"
+        ? allDocs
+        : allDocs.filter(d => (d.category || "btech") === currentEduSection);
+
+      const container = document.getElementById("sectionDocsList");
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--muted);">No certificates or documents uploaded in this section yet.</p>`;
+        return;
+      }
+      container.innerHTML = filtered.map(d => `
+        <div class="doc-item">
+          <div style="display:flex; align-items:center;">
+            <img src="${d.img}" class="doc-thumb" />
+            <strong style="font-size:14px;">${escapeHtml(d.title)}</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm" onclick="viewDoc(${d.id})">View</button>
+            <button class="btn-sm" style="background:var(--red);" onclick="deleteDoc(${d.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     // ==================== DRAWER & SWIPE NAVIGATION ====================
@@ -1129,7 +1246,7 @@
       if (diff > 65 && idx > 0) navigateTab(order[idx - 1]);
     }, { passive: true });
 
-    // ==================== ATTENDANCE (ONLY UP TO TODAY'S DATE + NOTIFICATION SCHEDULER) ====================
+    // ==================== ATTENDANCE (UP TO TODAY'S DATE + NOTIFICATION) ====================
     function changeMonth(delta) {
       viewDate.setMonth(viewDate.getMonth() + delta);
       renderCalendar();
@@ -1246,7 +1363,7 @@
       }
     }
 
-    // ==================== GEMINI STUDENT AI (ZERO API KEY NEEDED, MULTI-PROVIDER) ====================
+    // ==================== GEMINI STUDENT AI ====================
     function handleAiFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1326,7 +1443,6 @@
         fullPrompt += `\n\nAttached File (${currentFile.name}):\n${currentFile.textContent.slice(0, 6000)}`;
       }
 
-      // Multi-seed Pollinations & DuckDuckGo/Open-AI compatible free endpoints with random seed bypass
       const randomSeed = Math.floor(Math.random() * 999999999);
       const models = ["openai", "mistral", "llama"];
 
@@ -1365,7 +1481,6 @@
         } catch (e) {}
       }
 
-      // Fallback GET endpoint with unique seed
       try {
         const resGet = await fetch(`https://text.pollinations.ai/${encodeURIComponent(fullPrompt)}?seed=${randomSeed}&model=openai`);
         if (resGet.ok) {
@@ -1387,7 +1502,7 @@
     function buildInstantStudyAnswer(q) {
       const s = (q || "").toLowerCase();
       if (s.includes("laplace")) {
-        return "Step-by-step Laplace Transform of t·sin(2t):\n1. Standard formula: L{sin(at)} = a / (s² + a²)\n2. For a = 2: L{sin(2t)} = 2 / (s² + 4)\n3. Frequency differentiation property: L{t·f(t)} = -d/ds [F(s)]\n4. Differentiate 2/(s² + 4) w.r.t s: -[-4s / (s² + 4)²]\n5. Final Answer: 4s / (s² + 4)²";
+        return "Step-by-step Laplace Transform of t·sin(2t):\n1. Standard formula: L{sin(at)} = a / (s² + a²)\n2. For a = 2: L{sin(2t)} = 2 / (s² + 4)\n3. Frequency differentiation: L{t·f(t)} = -d/ds [F(s)]\n4. Differentiate 2/(s² + 4) w.r.t s: -[-4s / (s² + 4)²]\n5. Final Answer: 4s / (s² + 4)²";
       }
       if (s.includes("binary search")) {
         return "Python Binary Search:\n\ndef binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\nTime Complexity: O(log n)";
@@ -1401,6 +1516,7 @@
 
     // ==================== CERTIFICATES & IDS VAULT ====================
     async function uploadStudentDoc() {
+      const category = document.getElementById("docCategorySelect").value;
       const title = document.getElementById("docTitleInput").value.trim();
       const fileInput = document.getElementById("docFileInput");
       if (!title || !fileInput.files[0]) return;
@@ -1409,11 +1525,12 @@
       reader.onload = async function (e) {
         await mutateActiveAccount(acc => {
           if (!acc.docs) acc.docs = [];
-          acc.docs.push({ id: Date.now(), title, img: e.target.result });
+          acc.docs.push({ id: Date.now(), category, title, img: e.target.result });
         });
         document.getElementById("docTitleInput").value = "";
         fileInput.value = "";
         renderDocs();
+        renderSectionDocs();
       };
       reader.readAsDataURL(fileInput.files[0]);
     }
@@ -1430,11 +1547,14 @@
         <div class="doc-item">
           <div style="display:flex; align-items:center;">
             <img src="${d.img}" class="doc-thumb" />
-            <strong style="font-size:14px;">${escapeHtml(d.title)}</strong>
+            <div>
+              <strong style="font-size:14px; display:block;">${escapeHtml(d.title)}</strong>
+              <small style="font-size:11px; color:#6b7280; text-transform:uppercase;">${d.category || "General"}</small>
+            </div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-sm" onclick="viewDoc(${d.id})">View</button>
-            <button class="btn btn-sm" style="background:var(--red);" onclick="deleteDoc(${d.id})">✕</button>
+            <button class="btn-sm" onclick="viewDoc(${d.id})">View</button>
+            <button class="btn-sm" style="background:var(--red);" onclick="deleteDoc(${d.id})">✕</button>
           </div>
         </div>
       `).join("");
@@ -1454,6 +1574,7 @@
         acc.docs = (acc.docs || []).filter(d => d.id !== id);
       });
       renderDocs();
+      renderSectionDocs();
     }
 
     // ==================== EXTRA STUDENT TOOLS ====================
