@@ -24,7 +24,7 @@ jobs:
         run: |
           unzip -q STUDENT_LMS_Android_Project.zip -d extracted
 
-      - name: Inject Updated UI, Native Android Bridge & App Icon
+      - name: Inject Updated UI, Direct SMS Bridge & App Icon
         run: |
           MAIN_DIR=$(find extracted -type f -name "AndroidManifest.xml" | grep "/src/main/" | head -n 1 | xargs dirname)
           APP_DIR=$(dirname $(dirname "$MAIN_DIR"))
@@ -33,7 +33,6 @@ jobs:
           cp index.html "$MAIN_DIR/assets/index.html"
           cp ic_launcher.jpg "$MAIN_DIR/assets/ic_launcher.jpg"
 
-          # Convert ic_launcher.jpg to 512x512 PNG
           cat << 'EOF' > ConvertIcon.java
           import java.awt.Color;
           import java.awt.Graphics2D;
@@ -68,14 +67,15 @@ jobs:
             cp ic_launcher_fixed.png "$MAIN_DIR/res/mipmap-$density/ic_launcher_round.png"
           done
 
-          # AndroidManifest with SMS, Notification, Alarm & Internet permissions
           cat << 'EOF' > "$MAIN_DIR/AndroidManifest.xml"
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-feature android:name="android.hardware.telephony" android:required="false" />
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.SEND_SMS" />
+              <uses-permission android:name="android.permission.READ_PHONE_STATE" />
               <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
               <application
@@ -105,7 +105,6 @@ jobs:
 
           PKG_DIR=$(find "$MAIN_DIR/java" -name "MainActivity.kt" | head -n 1 | xargs dirname)
 
-          # BroadcastReceiver for Scheduled Daily Attendance Notification
           cat << 'EOF' > "$PKG_DIR/ReminderReceiver.kt"
           package com.student.lms
 
@@ -132,7 +131,7 @@ jobs:
                   val notif = NotificationCompat.Builder(context, channelId)
                       .setSmallIcon(R.mipmap.ic_launcher)
                       .setContentTitle("STUDENT Attendance Reminder")
-                      .setContentText("Tap to mark today's Present ✔️ or Absent ❌ attendance!")
+                      .setContentText("Tap to mark today's Present ✔️, Absent ❌, or Holiday 🏖️!")
                       .setPriority(NotificationCompat.PRIORITY_HIGH)
                       .setAutoCancel(true)
                       .setContentIntent(pi)
@@ -142,7 +141,6 @@ jobs:
           }
           EOF
 
-          # MainActivity with Permanent Device ID, Real SMS OTP, and Notification Scheduler
           cat << 'EOF' > "$PKG_DIR/MainActivity.kt"
           package com.student.lms
 
@@ -158,8 +156,8 @@ jobs:
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
-          import android.provider.Settings
           import android.telephony.SmsManager
+          import android.telephony.SubscriptionManager
           import android.view.View
           import android.webkit.JavascriptInterface
           import android.webkit.PermissionRequest
@@ -172,8 +170,6 @@ jobs:
           import androidx.core.app.ActivityCompat
           import androidx.core.app.NotificationCompat
           import androidx.core.content.ContextCompat
-          import java.math.BigInteger
-          import java.security.MessageDigest
           import java.util.Calendar
 
           class MainActivity : ComponentActivity() {
@@ -192,7 +188,11 @@ jobs:
                   window.statusBarColor = Color.WHITE
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
-                  val perms = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.SEND_SMS)
+                  val perms = mutableListOf(
+                      Manifest.permission.SEND_SMS,
+                      Manifest.permission.READ_PHONE_STATE,
+                      Manifest.permission.RECORD_AUDIO
+                  )
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                       perms.add(Manifest.permission.POST_NOTIFICATIONS)
                   }
@@ -231,29 +231,40 @@ jobs:
               }
 
               inner class AndroidBridge(private val ctx: Context) {
+                  // Sends real SMS ONLY to the target phone number entered (NEVER shows OTP locally)
                   @JavascriptInterface
-                  fun getPermanentDeviceId(): String {
-                      val androidId = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) ?: "student_default"
-                      val md = MessageDigest.getInstance("SHA-256")
-                      val num = BigInteger(1, md.digest(androidId.toByteArray())).mod(BigInteger.valueOf(89999999L)).toLong() + 10000000L
-                      return num.toString()
-                  }
+                  fun sendSmsOtp(rawPhone: String, otp: String): String {
+                      val clean = rawPhone.filter { it.isDigit() }.takeLast(10)
+                      if (clean.length != 10) return "INVALID_PHONE"
+                      val targetNumber = "+91$clean"
+                      val smsBody = "$otp is your STUDENT App verification code. Do not share this code with anyone."
 
-                  @JavascriptInterface
-                  fun sendSmsOtp(phone: String, otp: String): Boolean {
+                      if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                          ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.SEND_SMS), 22)
+                          return "PERMISSION_REQUIRED"
+                      }
+
                       return try {
                           val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                              ctx.getSystemService(SmsManager::class.java)
+                              val defaultSubId = SubscriptionManager.getDefaultSmsSubscriptionId()
+                              if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                                  ctx.getSystemService(SmsManager::class.java).createForSubscriptionId(defaultSubId)
+                              } else {
+                                  ctx.getSystemService(SmsManager::class.java)
+                              }
                           } else {
                               @Suppress("DEPRECATION")
                               SmsManager.getDefault()
                           }
-                          smsManager.sendTextMessage(phone, null, "STUDENT App Verification OTP: $otp", null, null)
-                          showInstantNotification("STUDENT OTP Sent", "Your OTP $otp was sent to your Messages app.")
-                          true
+
+                          val sentPI = PendingIntent.getBroadcast(
+                              ctx, (System.currentTimeMillis() % 10000).toInt(),
+                              Intent("SMS_SENT_ACTION"), PendingIntent.FLAG_IMMUTABLE
+                          )
+                          smsManager.sendTextMessage(targetNumber, null, smsBody, sentPI, null)
+                          "SMS_DISPATCHED_TO_TARGET"
                       } catch (e: Exception) {
-                          showInstantNotification("STUDENT Verification OTP", "Your OTP code is: $otp")
-                          false
+                          "SMS_FAILED"
                       }
                   }
 
