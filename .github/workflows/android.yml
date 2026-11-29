@@ -24,7 +24,7 @@ jobs:
         run: |
           unzip -q STUDENT_LMS_Android_Project.zip -d extracted
 
-      - name: Inject Updated UI, Multi-SIM Direct SMS Bridge & App Icon
+      - name: Inject Updated UI, Single-SIM SMS Bridge & App Icon
         run: |
           MAIN_DIR=$(find extracted -type f -name "AndroidManifest.xml" | grep "/src/main/" | head -n 1 | xargs dirname)
           APP_DIR=$(dirname $(dirname "$MAIN_DIR"))
@@ -75,7 +75,6 @@ jobs:
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.SEND_SMS" />
-              <uses-permission android:name="android.permission.READ_PHONE_STATE" />
               <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
               <application
@@ -102,6 +101,7 @@ jobs:
 
           GRADLE_FILE=$(find "$APP_DIR" -maxdepth 1 -name "build.gradle*" | head -n 1)
           sed -i 's/android {/android {\n    compileOptions {\n        sourceCompatibility = org.gradle.api.JavaVersion.VERSION_17\n        targetCompatibility = org.gradle.api.JavaVersion.VERSION_17\n    }/g' "$GRADLE_FILE"
+          sed -i 's/dependencies {/dependencies {\n    implementation("androidx.webkit:webkit:1.11.0")/g' "$GRADLE_FILE"
 
           PKG_DIR=$(find "$MAIN_DIR/java" -name "MainActivity.kt" | head -n 1 | xargs dirname)
 
@@ -145,7 +145,6 @@ jobs:
           package com.student.lms
 
           import android.Manifest
-          import android.annotation.SuppressLint
           import android.app.Activity
           import android.app.AlarmManager
           import android.app.NotificationChannel
@@ -162,12 +161,13 @@ jobs:
           import android.os.Bundle
           import android.provider.Settings
           import android.telephony.SmsManager
-          import android.telephony.SubscriptionManager
           import android.view.View
           import android.webkit.JavascriptInterface
           import android.webkit.PermissionRequest
           import android.webkit.ValueCallback
           import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebResourceResponse
           import android.webkit.WebView
           import android.webkit.WebViewClient
           import androidx.activity.ComponentActivity
@@ -175,6 +175,7 @@ jobs:
           import androidx.core.app.ActivityCompat
           import androidx.core.app.NotificationCompat
           import androidx.core.content.ContextCompat
+          import androidx.webkit.WebViewAssetLoader
           import java.util.Calendar
 
           class MainActivity : ComponentActivity() {
@@ -197,7 +198,6 @@ jobs:
 
                   val perms = mutableListOf(
                       Manifest.permission.SEND_SMS,
-                      Manifest.permission.READ_PHONE_STATE,
                       Manifest.permission.RECORD_AUDIO
                   )
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -213,7 +213,17 @@ jobs:
                   webView.settings.domStorageEnabled = true
                   webView.settings.allowFileAccess = true
                   webView.settings.mediaPlaybackRequiresUserGesture = false
-                  webView.webViewClient = WebViewClient()
+
+                  val assetLoader = WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+                      .build()
+
+                  webView.webViewClient = object : WebViewClient() {
+                      override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                          return assetLoader.shouldInterceptRequest(request.url)
+                      }
+                  }
+
                   webView.addJavascriptInterface(AndroidBridge(this), "AndroidNative")
 
                   webView.webChromeClient = object : WebChromeClient() {
@@ -235,7 +245,7 @@ jobs:
                       }
                   }
                   setContentView(webView)
-                  webView.loadUrl("file:///android_asset/index.html")
+                  webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
               }
 
               override fun onDestroy() {
@@ -260,53 +270,57 @@ jobs:
                       } catch (_: Exception) {}
                   }
 
-                  @SuppressLint("MissingPermission")
                   @JavascriptInterface
-                  fun sendSimSmsOtp(rawPhone: String, otp: String, simSlotIndex: Int): String {
+                  fun sendSimSmsOtp(rawPhone: String, otp: String): String {
                       val clean = rawPhone.filter { it.isDigit() }.takeLast(10)
                       if (clean.length != 10) return "INVALID_PHONE"
 
                       if (!hasSmsPermission()) {
-                          ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE), 22)
+                          ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.SEND_SMS), 22)
                           return "NO_PERMISSION"
                       }
 
-                      val targetNumber = "+91$clean"
-                      val smsBody = "$otp is your STUDENT App verification code. Do not share this code."
+                      val smsBody = "STUDENT Verification Code: $otp"
 
                       return try {
-                          var chosenSubId = SubscriptionManager.INVALID_SUBSCRIPTION_ID
-                          if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
-                              val subMgr = ctx.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
-                              val activeList = subMgr.activeSubscriptionInfoList
-                              if (!activeList.isNullOrEmpty()) {
-                                  val matched = activeList.find { it.simSlotIndex == simSlotIndex } ?: activeList[0]
-                                  chosenSubId = matched.subscriptionId
-                              }
-                          }
-
                           val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                              val base = ctx.getSystemService(SmsManager::class.java)
-                              if (chosenSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                                  base.createForSubscriptionId(chosenSubId)
-                              } else base
+                              ctx.getSystemService(SmsManager::class.java)
                           } else {
                               @Suppress("DEPRECATION")
-                              if (chosenSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                                  SmsManager.getSmsManagerForSubscriptionId(chosenSubId)
-                              } else SmsManager.getDefault()
+                              SmsManager.getDefault()
                           }
 
-                          val action = "STUDENT_SIM_SMS_" + System.currentTimeMillis()
+                          val action = "STUDENT_SINGLE_SIM_SMS_" + System.currentTimeMillis()
                           smsReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
+                          var retried10Digit = false
+
                           smsReceiver = object : BroadcastReceiver() {
                               override fun onReceive(c: Context?, i: Intent?) {
-                                  val ok = (resultCode == Activity.RESULT_OK)
-                                  webViewRef?.post {
-                                      webViewRef?.evaluateJavascript("onSimSmsDeliveryResult($ok, '$clean')", null)
+                                  if (resultCode == Activity.RESULT_OK) {
+                                      webViewRef?.post {
+                                          webViewRef?.evaluateJavascript("onSimSmsDeliveryResult(true, '$clean')", null)
+                                      }
+                                  } else if (!retried10Digit) {
+                                      retried10Digit = true
+                                      try {
+                                          val retryPI = PendingIntent.getBroadcast(
+                                              ctx, (System.currentTimeMillis() % 10000).toInt(),
+                                              Intent(action), PendingIntent.FLAG_IMMUTABLE
+                                          )
+                                          smsManager.sendTextMessage(clean, null, smsBody, retryPI, null)
+                                      } catch (_: Exception) {
+                                          webViewRef?.post {
+                                              webViewRef?.evaluateJavascript("onSimSmsDeliveryResult(false, '$clean')", null)
+                                          }
+                                      }
+                                  } else {
+                                      webViewRef?.post {
+                                          webViewRef?.evaluateJavascript("onSimSmsDeliveryResult(false, '$clean')", null)
+                                      }
                                   }
                               }
                           }
+
                           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                               registerReceiver(smsReceiver, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
                           } else {
@@ -318,10 +332,10 @@ jobs:
                               Intent(action), PendingIntent.FLAG_IMMUTABLE
                           )
 
-                          smsManager.sendTextMessage(targetNumber, null, smsBody, sentPI, null)
+                          smsManager.sendTextMessage("+91$clean", null, smsBody, sentPI, null)
                           "DISPATCHED"
                       } catch (e: Exception) {
-                          "ERROR: ${e.message}"
+                          "ERROR"
                       }
                   }
 
