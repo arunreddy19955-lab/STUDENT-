@@ -14,6 +14,7 @@
       --muted: #6b7280;
       --green: #16a34a;
       --red: #dc2626;
+      --amber: #d97706;
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
@@ -32,7 +33,7 @@
       padding-bottom: 24px;
     }
 
-    /* Instagram-Style Clean Login & Registration */
+    /* Instagram-Style Clean Login & 2FA */
     .ig-auth-wrap {
       min-height: calc(100vh - 50px);
       display: flex;
@@ -44,7 +45,7 @@
       margin: 0 10px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     }
-    .ig-top { text-align: center; margin-top: 14px; }
+    .ig-top { text-align: center; margin-top: 12px; }
     .ig-logo {
       width: 76px; height: 76px; border-radius: 22px; object-fit: cover;
       border: 1.5px solid var(--border); box-shadow: 0 6px 16px rgba(0,0,0,0.08);
@@ -79,14 +80,13 @@
 
     .ig-divider {
       display: flex; align-items: center; text-align: center;
-      margin: 18px 0; color: #9ca3af; font-size: 12px; font-weight: 700;
+      margin: 16px 0; color: #9ca3af; font-size: 12px; font-weight: 700;
     }
     .ig-divider::before, .ig-divider::after {
       content: ""; flex: 1; border-bottom: 1px solid #e5e7eb;
     }
     .ig-divider span { padding: 0 12px; }
 
-    /* Saved Accounts List (Instagram Switch Account Style) */
     .saved-acc-card {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px; border: 1.5px solid #e5e7eb; border-radius: 16px;
@@ -205,19 +205,20 @@
     .stat-box h3 { font-size: 19px; margin: 4px 0; }
     .stat-box a { font-size: 12px; color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
 
-    /* Attendance Calendar */
+    /* Attendance Calendar with Present (Green), Absent (Red), Holiday (Amber Gold) */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
     .cal-day-name { font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
     .cal-cell {
-      aspect-ratio: 1; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border);
+      aspect-ratio: 1; border-radius: 12px; background: #f8fafc; border: 1.5px solid var(--border);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
     }
-    .cal-cell.present { background: #dcfce7; border-color: var(--green); color: #14532d; }
-    .cal-cell.absent { background: #fee2e2; border-color: var(--red); color: #7f1d1d; }
+    .cal-cell.present { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .cal-cell.absent { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .cal-cell.holiday { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
     .cal-cell.locked { background: #f1f5f9; color: #9ca3af; cursor: not-allowed; opacity: 0.55; }
-    .cal-mark { font-size: 12px; line-height: 1; margin-top: 2px; }
+    .cal-mark { font-size: 11px; line-height: 1; margin-top: 2px; }
 
     /* Attendance Graph */
     .graph-bars {
@@ -225,9 +226,26 @@
       height: 140px; padding: 16px 8px 6px; background: #f8fafc; border-radius: 14px; margin-top: 10px;
     }
     .bar-col { display: flex; flex-direction: column; align-items: center; width: 22%; }
-    .bar-fill { width: 34px; border-radius: 8px 8px 0 0; transition: height 0.4s ease; min-height: 6px; }
+    .bar-fill { width: 32px; border-radius: 8px 8px 0 0; transition: height 0.4s ease; min-height: 6px; }
     .bar-label { font-size: 11px; font-weight: 600; margin-top: 6px; color: var(--muted); }
     .bar-val { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+
+    /* Toggle Switch for Two-Step Verification */
+    .switch-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: #f8fafc; border-radius: 14px; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .toggle-pill {
+      width: 48px; height: 26px; border-radius: 999px; background: #cbd5e1;
+      position: relative; cursor: pointer; transition: 0.25s; border: none;
+    }
+    .toggle-pill.on { background: #16a34a; }
+    .toggle-pill::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+      border-radius: 50%; background: #fff; transition: 0.25s;
+    }
+    .toggle-pill.on::after { left: 25px; }
 
     /* Gemini AI UI */
     .gemini-shell {
@@ -310,7 +328,7 @@
 <body>
 <div class="iphone-frame">
 
-  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN & REGISTRATION ==================== -->
+  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + 2FA + DEFAULT MESSAGES OTP ==================== -->
   <div id="authSection" class="ig-auth-wrap">
     <div class="ig-top">
       <img src="ic_launcher.jpg" class="ig-logo" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
@@ -322,14 +340,14 @@
       <div id="authError" class="error-msg hidden"></div>
       <div id="authSuccess" class="success-msg hidden"></div>
 
-      <!-- Saved Accounts Quick Switcher (Like Instagram) -->
+      <!-- Saved Accounts Quick Switcher -->
       <div id="savedAccountsContainer" class="hidden" style="margin-bottom: 14px;">
         <div style="font-size:12px; font-weight:700; color:#6b7280; margin-bottom:6px;">Saved Accounts on this Phone:</div>
         <div id="savedAccountsList"></div>
         <div class="ig-divider"><span>OR LOG IN WITH ANOTHER ID / PHONE</span></div>
       </div>
 
-      <!-- INSTAGRAM LOGIN FORM (Accepts ANY Student ID OR ANY Phone Number + Password) -->
+      <!-- STEP 1: LOGIN FORM -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <input type="text" id="loginIdentifier" class="ig-input" placeholder="Student ID or Phone Number" required />
         <input type="password" id="loginPassword" class="ig-input" placeholder="Password" required />
@@ -340,12 +358,35 @@
         </div>
       </form>
 
-      <!-- INSTAGRAM REGISTRATION FORM -->
+      <!-- STEP 2: TWO-STEP VERIFICATION (INSTAGRAM-STYLE 6-DIGIT SMS CODE) -->
+      <div id="twoFactorForm" class="hidden">
+        <div style="text-align:center; margin-bottom:12px;">
+          <div style="font-size:15px; font-weight:800; color:#111827;">Two-Step Verification</div>
+          <p id="twoFactorDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit code sent to your phone's Messages app.</p>
+        </div>
+        <input type="number" id="twoFactorInput" class="ig-input" placeholder="6-Digit Security Code" autocomplete="one-time-code" />
+        <button type="button" class="ig-btn" onclick="verifyTwoFactorLogin()">Confirm & Log In</button>
+        <div style="display:flex; justify-content:space-between; margin-top:12px;">
+          <button type="button" onclick="resendTwoFactorSms()" style="background:none; border:none; color:#1a73e8; font-size:13px; font-weight:600; cursor:pointer;">Resend SMS</button>
+          <button type="button" onclick="switchAuthMode('login')" style="background:none; border:none; color:#6b7280; font-size:13px; font-weight:600; cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+
+      <!-- REGISTRATION FORM (WITH TWO-STEP VERIFICATION OPTION) -->
       <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
         <input type="tel" id="regPhone" class="ig-input" placeholder="Phone Number (10 digits)" required />
         <input type="password" id="regPassword" class="ig-input" placeholder="Create Password" required />
         <input type="password" id="regConfirmPassword" class="ig-input" placeholder="Confirm Password" required />
-        <button type="submit" class="ig-btn">Sign Up & Get Student ID</button>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Two-Step Verification (SMS)</div>
+            <div style="font-size:11px; color:#6b7280;">Require SMS OTP on every login</div>
+          </div>
+          <button type="button" id="reg2faToggle" class="toggle-pill on" onclick="this.classList.toggle('on')"></button>
+        </div>
+
+        <button type="submit" class="ig-btn">Sign Up & Verify Phone</button>
       </form>
 
       <!-- UNIQUE STUDENT ID GENERATED SCREEN -->
@@ -358,16 +399,16 @@
         <button type="button" class="ig-btn" onclick="proceedToSignInWithId()">Continue to Log In →</button>
       </div>
 
-      <!-- FORGOT PASSWORD -> SMS OTP TO ANY REGISTERED PHONE NUMBER -->
+      <!-- FORGOT PASSWORD -> DEFAULT PHONE MESSAGES SMS OTP -> NEW PASSWORD -->
       <div id="forgotForm" class="hidden">
         <div id="otpStep1">
           <input type="tel" id="forgotPhone" class="ig-input" placeholder="Enter Registered Phone Number" />
-          <button type="button" class="ig-btn" onclick="sendOTP()">Send SMS OTP</button>
+          <button type="button" class="ig-btn" onclick="sendOTP()">Send SMS OTP to Messages App</button>
         </div>
 
         <div id="otpStep2" class="hidden">
-          <input type="number" id="otpInput" class="ig-input" placeholder="Enter 4-Digit SMS OTP" />
-          <button type="button" class="ig-btn" onclick="verifyOTP()">Verify OTP</button>
+          <input type="number" id="otpInput" class="ig-input" placeholder="Enter 6-Digit SMS Code" autocomplete="one-time-code" />
+          <button type="button" class="ig-btn" onclick="verifyOTP()">Verify Code</button>
         </div>
 
         <div id="otpStep3" class="hidden">
@@ -381,7 +422,7 @@
       </div>
     </div>
 
-    <!-- Bottom Create New Account / Log In Switcher (Instagram Style) -->
+    <!-- Bottom Create New Account / Log In Switcher -->
     <div>
       <div class="ig-divider"><span>OR</span></div>
       <button type="button" id="bottomToggleAuthBtn" class="ig-outline-btn" onclick="toggleLoginRegister()">Create new account</button>
@@ -427,12 +468,12 @@
       </div>
       <div class="drawer-menu">
         <div class="drawer-item active" data-nav="home" onclick="navigateTab('home')">🏠 Home Dashboard</div>
-        <div class="drawer-item" data-nav="attendance" onclick="navigateTab('attendance')">📅 Attendance & Reminders</div>
+        <div class="drawer-item" data-nav="attendance" onclick="navigateTab('attendance')">📅 Attendance & Holidays</div>
         <div class="drawer-item" data-nav="studentai" onclick="navigateTab('studentai')">✨ Gemini Student AI</div>
         <div class="drawer-divider"></div>
         <div class="drawer-item" data-nav="vault" onclick="navigateTab('vault')">🗂️ All Certificates & IDs</div>
         <div class="drawer-item" data-nav="tools" onclick="navigateTab('tools')">🎓 CGPA & Exam Countdown</div>
-        <div class="drawer-item" data-nav="profile" onclick="openEducationPage('all')">👤 Full Profile & Details</div>
+        <div class="drawer-item" data-nav="profile" onclick="openEducationPage('all')">👤 Profile & 2FA Security</div>
         <div class="drawer-divider"></div>
         <div class="drawer-item" style="color:var(--red);" onclick="logoutUser()">🔄 Switch Account / Log Out</div>
       </div>
@@ -455,7 +496,6 @@
         <h2 style="font-size:21px; margin-bottom:2px;">Hello, <span id="dashStudentName">Student</span> 👋</h2>
         <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Student ID: <b id="dashBackupId"></b> • Cloud Backed Up</p>
 
-        <!-- Clicking B.Tech opens ONLY B.Tech details + B.Tech Certificates; Inter -> Inter; School -> School -->
         <div class="edu-grid">
           <div class="edu-banner edu-btech" onclick="openEducationPage('btech')">
             <div>
@@ -515,7 +555,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: ATTENDANCE (UP TO TODAY'S DATE + SCHEDULED NOTIFICATION) -->
+      <!-- TAB 2: ATTENDANCE (PRESENT ✔️, ABSENT ❌, HOLIDAY 🏖️ IN AMBER GOLD) -->
       <section id="tab-attendance" class="hidden">
         <div class="card">
           <div class="cal-header">
@@ -523,8 +563,8 @@
             <h3 id="calMonthYear" style="font-size:16px;">Attendance</h3>
             <button class="btn-sm btn-outline" onclick="changeMonth(1)">▶</button>
           </div>
-          <p style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px;">
-            Tap up to today's date: 1st = <b style="color:var(--green);">✔️ Present</b> | 2nd = <b style="color:var(--red);">❌ Absent</b> | 3rd = Clear
+          <p style="font-size:11px; color:var(--muted); text-align:center; margin-bottom:10px; line-height:1.5;">
+            Tap date: 1st = <b style="color:#16a34a;">✔️ Present</b> | 2nd = <b style="color:#dc2626;">❌ Absent</b> | 3rd = <b style="color:#d97706;">🏖️ Holiday</b> | 4th = Clear
           </p>
           <div class="cal-grid" id="calendarGrid"></div>
         </div>
@@ -544,18 +584,23 @@
         <div class="card">
           <div class="card-title">
             <span>Attendance Graph & 75% Status</span>
-            <span id="attRatioBadge" style="font-size:12px; color:var(--primary);">0/0 Days</span>
+            <span id="attRatioBadge" style="font-size:12px; color:var(--primary);">0/0 Working Days</span>
           </div>
           <div class="graph-bars">
             <div class="bar-col">
-              <span class="bar-val" id="gPresentVal" style="color:var(--green);">0</span>
-              <div class="bar-fill" id="gPresentBar" style="height:10%; background:var(--green);"></div>
+              <span class="bar-val" id="gPresentVal" style="color:#16a34a;">0</span>
+              <div class="bar-fill" id="gPresentBar" style="height:10%; background:#16a34a;"></div>
               <span class="bar-label">Present ✔️</span>
             </div>
             <div class="bar-col">
-              <span class="bar-val" id="gAbsentVal" style="color:var(--red);">0</span>
-              <div class="bar-fill" id="gAbsentBar" style="height:10%; background:var(--red);"></div>
+              <span class="bar-val" id="gAbsentVal" style="color:#dc2626;">0</span>
+              <div class="bar-fill" id="gAbsentBar" style="height:10%; background:#dc2626;"></div>
               <span class="bar-label">Absent ❌</span>
+            </div>
+            <div class="bar-col">
+              <span class="bar-val" id="gHolidayVal" style="color:#d97706;">0</span>
+              <div class="bar-fill" id="gHolidayBar" style="height:10%; background:#f59e0b;"></div>
+              <span class="bar-label">Holiday 🏖️</span>
             </div>
             <div class="bar-col">
               <span class="bar-val" id="gPercentVal" style="color:var(--primary);">0%</span>
@@ -614,7 +659,7 @@
           </select>
           <input type="text" id="docTitleInput" class="ig-input" placeholder="Document Title (e.g. 2-1 Sem Marks Memo)" />
           <input type="file" id="docFileInput" class="ig-input" accept="image/*" />
-          <button class="ig-btn" onclick="uploadStudentDoc('vault')">Save Document</button>
+          <button class="ig-btn" onclick="uploadStudentDoc()">Save Document</button>
         </div>
 
         <div class="card">
@@ -647,15 +692,15 @@
         </div>
       </section>
 
-      <!-- TAB 6: DYNAMIC B.TECH / INTER / SCHOOL PAGE WITH ATTENDANCE & RELATED CERTIFICATES -->
+      <!-- TAB 6: DYNAMIC B.TECH / INTER / SCHOOL PAGE + 2FA SECURITY -->
       <section id="tab-profile" class="hidden">
-        <!-- Attendance Card in place of Backup ID -->
+        <!-- Attendance Card -->
         <div class="card" onclick="navigateTab('attendance')" style="cursor:pointer; background:linear-gradient(135deg,#eff6ff,#dbeafe); border:1px solid #bfdbfe;">
           <div class="card-title" style="margin-bottom:4px;">
             <span style="color:#1e3a8a;">📅 Attendance Overview</span>
             <span id="profileAttBadge" style="font-size:16px; font-weight:800; color:var(--green);">0%</span>
           </div>
-          <p id="profileAttSub" style="font-size:13px; color:#1e40af;">Tap here to mark or check daily Attendance →</p>
+          <p id="profileAttSub" style="font-size:13px; color:#1e40af;">Tap here to mark Present, Absent, or Holiday →</p>
         </div>
 
         <!-- Education Details Form -->
@@ -685,10 +730,22 @@
           <button class="ig-btn" onclick="updateProfileDetails()">Save Details</button>
         </div>
 
-        <!-- Section-Specific Certificates & Documents Card (B.Tech / Inter / School) -->
+        <!-- Two-Step Verification Settings Card (Visible in Full Profile) -->
+        <div class="card" id="twoFactorSettingsCard">
+          <div class="card-title">🔐 Account Security (Two-Step Verification)</div>
+          <div class="switch-row" style="margin-bottom:0;">
+            <div>
+              <div style="font-size:13px; font-weight:700;">Two-Step Verification (SMS OTP)</div>
+              <div style="font-size:11px; color:#6b7280;" id="profile2faPhoneLabel">Sends 6-digit SMS to your registered number on login</div>
+            </div>
+            <button type="button" id="profile2faToggle" class="toggle-pill" onclick="toggleAccount2FA()"></button>
+          </div>
+        </div>
+
+        <!-- Section-Specific Certificates & Documents Card -->
         <div class="card">
           <div class="card-title" id="sectionDocsTitle">📄 B.Tech Certificates & Documents</div>
-          <input type="text" id="secDocTitleInput" class="ig-input" placeholder="Certificate / Memo Name (e.g. B.Tech ID / Sem Memo)" />
+          <input type="text" id="secDocTitleInput" class="ig-input" placeholder="Certificate / Memo Name" />
           <input type="file" id="secDocFileInput" class="ig-input" accept="image/*" />
           <button class="ig-btn" style="background:linear-gradient(135deg,#0d9488,#0f766e); margin-bottom:14px;" onclick="uploadSectionDoc()">+ Upload Certificate / Document</button>
           <div id="sectionDocsList"></div>
@@ -710,10 +767,11 @@
 </div>
 
   <script>
-    // ==================== MULTI-USER CLOUD DATABASE (INSTAGRAM-STYLE ANY PHONE LOGIN) ====================
+    // ==================== MULTI-USER CLOUD DATABASE + INSTAGRAM 2FA & SMS OTP ====================
     const CLOUD_ROOT = "https://student-lms-cloud-default-rtdb.firebaseio.com";
     let generatedOTP = "";
     let otpTargetAccount = null;
+    let pending2FAAccount = null;
     let currentTab = "home";
     let currentEduSection = "btech";
     let viewDate = new Date();
@@ -725,14 +783,20 @@
       return (p || "").replace(/\D/g, "").slice(-10);
     }
 
-    // Save account under BOTH Student ID and Phone Number index in Cloud + LocalStorage
+    function sendRealPhoneSms(phone, code) {
+      const digits = cleanPhone(phone);
+      if (window.AndroidNative && typeof window.AndroidNative.sendSmsOtp === "function") {
+        return window.AndroidNative.sendSmsOtp(digits, code);
+      }
+      return "NO_BRIDGE";
+    }
+
     async function saveAccountEverywhere(acc) {
       localStorage.setItem("acc_id_" + acc.studentId, JSON.stringify(acc));
       if (acc.phone) {
         localStorage.setItem("acc_phone_" + cleanPhone(acc.phone), acc.studentId);
       }
 
-      // Add to saved accounts list on this phone (Instagram switcher)
       let savedList = JSON.parse(localStorage.getItem("ig_saved_accounts") || "[]");
       savedList = savedList.filter(item => item.studentId !== acc.studentId);
       savedList.unshift({ studentId: acc.studentId, phone: acc.phone, name: acc.name || "Student" });
@@ -754,7 +818,6 @@
       } catch (e) {}
     }
 
-    // Lookup ANY account by either 8-digit Student ID OR 10-digit Phone Number across devices
     async function findAccountByIdOrPhone(input) {
       const trimmed = (input || "").trim();
       if (!trimmed) return null;
@@ -762,7 +825,6 @@
       let targetId = trimmed;
       const digits = cleanPhone(trimmed);
 
-      // If user entered a 10-digit phone number, resolve it to Student ID first
       if (digits.length === 10 && trimmed.length >= 10) {
         let localMappedId = localStorage.getItem("acc_phone_" + digits);
         try {
@@ -783,7 +845,6 @@
         }
       }
 
-      // Fetch full account from Cloud first, fallback to LocalStorage
       try {
         const aRes = await fetch(`${CLOUD_ROOT}/accounts/${targetId}.json`);
         if (aRes.ok) {
@@ -867,7 +928,7 @@
       document.getElementById("loginPassword").focus();
     }
 
-    // ==================== INSTAGRAM AUTH + MULTI-PHONE SMS OTP ====================
+    // ==================== INSTAGRAM AUTH + TWO-STEP VERIFICATION + DEFAULT MESSAGES SMS ====================
     function toggleLoginRegister() {
       if (authMode === "login") switchAuthMode("register");
       else switchAuthMode("login");
@@ -878,6 +939,7 @@
       document.getElementById("authError").classList.add("hidden");
       document.getElementById("authSuccess").classList.add("hidden");
       document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("twoFactorForm").classList.add("hidden");
       document.getElementById("registerForm").classList.add("hidden");
       document.getElementById("forgotForm").classList.add("hidden");
       document.getElementById("idGeneratedBox").classList.add("hidden");
@@ -888,6 +950,10 @@
         document.getElementById("authSubtitle").innerText = "Log in with Student ID or Phone Number";
         bottomBtn.innerText = "Create new account";
         bottomBtn.classList.remove("hidden");
+      } else if (mode === "2fa") {
+        document.getElementById("twoFactorForm").classList.remove("hidden");
+        document.getElementById("authSubtitle").innerText = "Security Check • Check Default Messages App";
+        bottomBtn.classList.add("hidden");
       } else if (mode === "register") {
         document.getElementById("registerForm").classList.remove("hidden");
         document.getElementById("authSubtitle").innerText = "Create a new Student account";
@@ -902,7 +968,7 @@
         document.getElementById("otpStep1").classList.remove("hidden");
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.add("hidden");
-        document.getElementById("authSubtitle").innerText = "Reset password via Phone SMS OTP";
+        document.getElementById("authSubtitle").innerText = "Reset password via Default Messages SMS";
         bottomBtn.classList.add("hidden");
       }
     }
@@ -926,6 +992,7 @@
       const phone = cleanPhone(document.getElementById("regPhone").value);
       const pass = document.getElementById("regPassword").value;
       const confirmPass = document.getElementById("regConfirmPassword").value;
+      const enable2FA = document.getElementById("reg2faToggle").classList.contains("on");
 
       if (phone.length !== 10) return showAuthMsg("Please enter a valid 10-digit phone number.");
       if (pass !== confirmPass) return showAuthMsg("Passwords do not match!");
@@ -943,6 +1010,7 @@
         studentId,
         phone,
         password: pass,
+        twoFactorEnabled: enable2FA,
         educationSaved: false,
         educationSkipped: false,
         name: "Student",
@@ -972,7 +1040,7 @@
       const idOrPhone = document.getElementById("loginIdentifier").value.trim();
       const passInput = document.getElementById("loginPassword").value;
 
-      showAuthMsg("Logging in...", false);
+      showAuthMsg("Verifying account...", false);
       const matchedAccount = await findAccountByIdOrPhone(idOrPhone);
 
       if (!matchedAccount) {
@@ -982,11 +1050,43 @@
         return showAuthMsg("Incorrect Password! Tap 'Forgot password?' to reset via SMS OTP.");
       }
 
-      await saveAccountEverywhere(matchedAccount);
-      localStorage.setItem("active_student_id", matchedAccount.studentId);
+      // If Two-Step Verification is enabled, send 6-digit SMS OTP to registered phone number
+      if (matchedAccount.twoFactorEnabled) {
+        pending2FAAccount = matchedAccount;
+        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+        sendRealPhoneSms(matchedAccount.phone, generatedOTP);
+        switchAuthMode("2fa");
+        document.getElementById("twoFactorDesc").innerText = `We sent a 6-digit SMS code to +91 ${matchedAccount.phone} in your phone's Messages app.`;
+        showAuthMsg(`📩 6-digit SMS sent to +91 ${matchedAccount.phone}`, false);
+        return;
+      }
+
+      completeLoginSession(matchedAccount);
+    }
+
+    function resendTwoFactorSms() {
+      if (!pending2FAAccount) return;
+      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      sendRealPhoneSms(pending2FAAccount.phone, generatedOTP);
+      showAuthMsg(`📩 New 6-digit SMS sent to +91 ${pending2FAAccount.phone}`, false);
+    }
+
+    function verifyTwoFactorLogin() {
+      const code = document.getElementById("twoFactorInput").value.trim();
+      if (code === generatedOTP && generatedOTP !== "" && pending2FAAccount) {
+        document.getElementById("twoFactorInput").value = "";
+        completeLoginSession(pending2FAAccount);
+      } else {
+        showAuthMsg("❌ Invalid 6-digit code. Check your phone's default Messages app.");
+      }
+    }
+
+    async function completeLoginSession(acc) {
+      await saveAccountEverywhere(acc);
+      localStorage.setItem("active_student_id", acc.studentId);
       localStorage.setItem("student_logged_in", "true");
 
-      if (!matchedAccount.educationSaved && !matchedAccount.educationSkipped) {
+      if (!acc.educationSaved && !acc.educationSkipped) {
         showScreen("eduSetupSection");
       } else {
         loadDashboardData();
@@ -994,7 +1094,7 @@
       }
     }
 
-    // Works for ANY registered phone number (No device lock!)
+    // Forgot Password -> Sends 6-Digit SMS to exact entered phone number in Default Messages App
     async function sendOTP() {
       const phone = cleanPhone(document.getElementById("forgotPhone").value);
       if (phone.length !== 10) return showAuthMsg("Enter a valid 10-digit registered phone number.");
@@ -1006,11 +1106,10 @@
       }
 
       otpTargetAccount = acc;
-      generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
-      if (window.AndroidNative && typeof window.AndroidNative.sendSmsOtp === "function") {
-        window.AndroidNative.sendSmsOtp(phone, generatedOTP);
-      }
-      showAuthMsg(`📩 SMS OTP sent to <b>${phone}</b> (Check Phone Messages / Notification bar)`, false);
+      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      sendRealPhoneSms(phone, generatedOTP);
+
+      showAuthMsg(`📩 6-digit SMS OTP sent to <b>+91 ${phone}</b> in your default Messages app`, false);
       document.getElementById("otpStep1").classList.add("hidden");
       document.getElementById("otpStep2").classList.remove("hidden");
     }
@@ -1018,11 +1117,11 @@
     function verifyOTP() {
       const entered = document.getElementById("otpInput").value.trim();
       if (entered === generatedOTP && generatedOTP !== "") {
-        showAuthMsg("✅ OTP Verified! Enter your new password below.", false);
+        showAuthMsg("✅ SMS Code Verified! Enter your new password below.", false);
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.remove("hidden");
       } else {
-        showAuthMsg("❌ Wrong OTP! Check your Messages app / Notification bar.");
+        showAuthMsg("❌ Wrong SMS code! Check your phone's default Messages app.");
       }
     }
 
@@ -1047,7 +1146,7 @@
       showScreen("authSection");
     }
 
-    // ==================== B.TECH / INTER / SCHOOL SEPARATE PAGES + CERTIFICATES ====================
+    // ==================== B.TECH / INTER / SCHOOL PAGES + 2FA SETTING ====================
     function openEducationPage(sectionType) {
       currentEduSection = sectionType;
       navigateTab("profile");
@@ -1058,11 +1157,13 @@
       const gBtech = document.getElementById("groupBtech");
       const gInter = document.getElementById("groupInter");
       const gSchool = document.getElementById("groupSchool");
+      const secCard = document.getElementById("twoFactorSettingsCard");
 
       gName.classList.add("hidden");
       gBtech.classList.add("hidden");
       gInter.classList.add("hidden");
       gSchool.classList.add("hidden");
+      secCard.classList.add("hidden");
 
       if (sectionType === "btech") {
         titleEl.innerText = "🎓 B.Tech Details";
@@ -1083,8 +1184,16 @@
         gBtech.classList.remove("hidden");
         gInter.classList.remove("hidden");
         gSchool.classList.remove("hidden");
+        secCard.classList.remove("hidden");
       }
       renderSectionDocs();
+    }
+
+    async function toggleAccount2FA() {
+      await mutateActiveAccount(acc => {
+        acc.twoFactorEnabled = !acc.twoFactorEnabled;
+        document.getElementById("profile2faToggle").classList.toggle("on", acc.twoFactorEnabled);
+      });
     }
 
     async function saveEducationDetails(e) {
@@ -1128,6 +1237,9 @@
       document.getElementById("editInter").value = acc.inter.startsWith("Tap") ? "" : acc.inter;
       document.getElementById("editBtech").value = acc.btech.startsWith("Tap") ? "" : acc.btech;
 
+      document.getElementById("profile2faToggle").classList.toggle("on", !!acc.twoFactorEnabled);
+      document.getElementById("profile2faPhoneLabel").innerText = `Sends 6-digit SMS to +91 ${acc.phone} on login`;
+
       if (acc.reminderTime) {
         document.getElementById("attReminderTime").value = acc.reminderTime;
         document.getElementById("reminderStatusText").innerText = `Active daily notification scheduled at ${acc.reminderTime}`;
@@ -1156,7 +1268,6 @@
       navigateTab("home");
     }
 
-    // Upload certificate directly inside B.Tech / Inter / School page
     async function uploadSectionDoc() {
       const title = document.getElementById("secDocTitleInput").value.trim();
       const fileInput = document.getElementById("secDocFileInput");
@@ -1246,7 +1357,7 @@
       if (diff > 65 && idx > 0) navigateTab(order[idx - 1]);
     }, { passive: true });
 
-    // ==================== ATTENDANCE (UP TO TODAY'S DATE + NOTIFICATION) ====================
+    // ==================== ATTENDANCE: PRESENT (GREEN), ABSENT (RED), HOLIDAY (AMBER GOLD) ====================
     function changeMonth(delta) {
       viewDate.setMonth(viewDate.getMonth() + delta);
       renderCalendar();
@@ -1291,7 +1402,8 @@
           let cls = "cal-cell";
           let mark = "";
           if (status === "P") { cls += " present"; mark = "✔️"; }
-          if (status === "A") { cls += " absent"; mark = "❌"; }
+          else if (status === "A") { cls += " absent"; mark = "❌"; }
+          else if (status === "H") { cls += " holiday"; mark = "🏖️"; }
 
           grid.innerHTML += `
             <div class="${cls}" onclick="toggleDayAttendance('${key}')">
@@ -1303,11 +1415,14 @@
       updateAttendanceGraph(attData);
     }
 
+    // Cycle: Empty -> Present (P) -> Absent (A) -> Holiday (H) -> Empty
     async function toggleDayAttendance(key) {
       await mutateActiveAccount(acc => {
         if (!acc.attendance) acc.attendance = {};
-        if (!acc.attendance[key]) acc.attendance[key] = "P";
-        else if (acc.attendance[key] === "P") acc.attendance[key] = "A";
+        const curr = acc.attendance[key];
+        if (!curr) acc.attendance[key] = "P";
+        else if (curr === "P") acc.attendance[key] = "A";
+        else if (curr === "A") acc.attendance[key] = "H";
         else delete acc.attendance[key];
       });
       renderCalendar();
@@ -1332,33 +1447,38 @@
       const vals = Object.values(attData);
       const present = vals.filter(v => v === "P").length;
       const absent = vals.filter(v => v === "A").length;
-      const total = present + absent;
-      const percent = total > 0 ? Math.round((present / total) * 100) : 0;
+      const holidays = vals.filter(v => v === "H").length;
+      const workingTotal = present + absent; // Holidays excluded from working days denominator
+      const percent = workingTotal > 0 ? Math.round((present / workingTotal) * 100) : 0;
 
       document.getElementById("homeAttPercent").innerText = percent + "%";
       document.getElementById("homeAttPercent").style.color = percent >= 75 ? "var(--green)" : "var(--red)";
       document.getElementById("profileAttBadge").innerText = percent + "%";
       document.getElementById("profileAttBadge").style.color = percent >= 75 ? "var(--green)" : "var(--red)";
-      document.getElementById("profileAttSub").innerText = `${present} Present • ${absent} Absent (${total} Days) →`;
-      document.getElementById("attRatioBadge").innerText = `${present}/${total} Days`;
+      document.getElementById("profileAttSub").innerText = `${present} Present • ${absent} Absent • ${holidays} Holidays →`;
+      document.getElementById("attRatioBadge").innerText = `${present}/${workingTotal} Working Days`;
 
       document.getElementById("gPresentVal").innerText = present;
       document.getElementById("gAbsentVal").innerText = absent;
+      document.getElementById("gHolidayVal").innerText = holidays;
       document.getElementById("gPercentVal").innerText = percent + "%";
 
-      const maxVal = Math.max(total, 1);
+      const maxVal = Math.max(workingTotal + holidays, 1);
       document.getElementById("gPresentBar").style.height = Math.max((present / maxVal) * 100, 8) + "%";
       document.getElementById("gAbsentBar").style.height = Math.max((absent / maxVal) * 100, 8) + "%";
+      document.getElementById("gHolidayBar").style.height = Math.max((holidays / maxVal) * 100, 8) + "%";
       document.getElementById("gPercentBar").style.height = Math.max(percent, 8) + "%";
 
       const adviceEl = document.getElementById("bunkAdvice");
-      if (total === 0) {
-        adviceEl.innerText = "Tap dates up to today to mark Present ✔️ or Absent ❌.";
+      if (workingTotal === 0 && holidays === 0) {
+        adviceEl.innerText = "Tap dates up to today: Present ✔️, Absent ❌, or Holiday 🏖️.";
+      } else if (workingTotal === 0) {
+        adviceEl.innerText = `${holidays} Holiday(s) marked. Holidays do not reduce your attendance %.`;
       } else if (percent >= 75) {
-        const canBunk = Math.floor((present - 0.75 * total) / 0.75);
+        const canBunk = Math.floor((present - 0.75 * workingTotal) / 0.75);
         adviceEl.innerText = `Safe Zone! You have ${percent}%. You can bunk ${Math.max(0, canBunk)} more classes.`;
       } else {
-        const need = Math.ceil((0.75 * total - present) / 0.25);
+        const need = Math.ceil((0.75 * workingTotal - present) / 0.25);
         adviceEl.innerText = `Warning! Below 75%. Attend next ${need} classes continuously to reach 75%.`;
       }
     }
