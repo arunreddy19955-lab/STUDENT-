@@ -24,7 +24,7 @@ jobs:
         run: |
           unzip -q STUDENT_LMS_Android_Project.zip -d extracted
 
-      - name: Inject Updated UI, Reliable SMS Bridge & App Icon
+      - name: Inject Updated UI, Multi-SIM Direct SMS Bridge & App Icon
         run: |
           MAIN_DIR=$(find extracted -type f -name "AndroidManifest.xml" | grep "/src/main/" | head -n 1 | xargs dirname)
           APP_DIR=$(dirname $(dirname "$MAIN_DIR"))
@@ -145,6 +145,7 @@ jobs:
           package com.student.lms
 
           import android.Manifest
+          import android.annotation.SuppressLint
           import android.app.Activity
           import android.app.AlarmManager
           import android.app.NotificationChannel
@@ -159,7 +160,9 @@ jobs:
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
+          import android.provider.Settings
           import android.telephony.SmsManager
+          import android.telephony.SubscriptionManager
           import android.view.View
           import android.webkit.JavascriptInterface
           import android.webkit.PermissionRequest
@@ -176,6 +179,7 @@ jobs:
 
           class MainActivity : ComponentActivity() {
               private var filePathCallback: ValueCallback<Array<Uri>>? = null
+              private var webViewRef: WebView? = null
               private var smsReceiver: BroadcastReceiver? = null
 
               private val fileChooserLauncher = registerForActivityResult(
@@ -202,6 +206,7 @@ jobs:
                   ActivityCompat.requestPermissions(this, perms.toTypedArray(), 10)
 
                   val webView = WebView(this)
+                  webViewRef = webView
                   webView.fitsSystemWindows = true
                   webView.setBackgroundColor(Color.parseColor("#EEF2F7"))
                   webView.settings.javaScriptEnabled = true
@@ -235,30 +240,70 @@ jobs:
 
               override fun onDestroy() {
                   super.onDestroy()
-                  smsReceiver?.let { unregisterReceiver(it) }
+                  smsReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
               }
 
               inner class AndroidBridge(private val ctx: Context) {
                   @JavascriptInterface
-                  fun sendSmsOtp(rawPhone: String, otp: String): String {
+                  fun hasSmsPermission(): Boolean {
+                      return ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+                  }
+
+                  @JavascriptInterface
+                  fun openAppSmsSettings() {
+                      try {
+                          val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                              data = Uri.fromParts("package", ctx.packageName, null)
+                              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                          }
+                          ctx.startActivity(intent)
+                      } catch (_: Exception) {}
+                  }
+
+                  @SuppressLint("MissingPermission")
+                  @JavascriptInterface
+                  fun sendSimSmsOtp(rawPhone: String, otp: String, simSlotIndex: Int): String {
                       val clean = rawPhone.filter { it.isDigit() }.takeLast(10)
                       if (clean.length != 10) return "INVALID_PHONE"
+
+                      if (!hasSmsPermission()) {
+                          ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE), 22)
+                          return "NO_PERMISSION"
+                      }
+
                       val targetNumber = "+91$clean"
                       val smsBody = "$otp is your STUDENT App verification code. Do not share this code."
 
-                      if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-                          ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.SEND_SMS), 22)
-                          openDefaultMessagesApp(targetNumber, smsBody)
-                          return "OPENED_MESSAGES_APP"
-                      }
-
                       return try {
-                          val action = "STUDENT_SMS_SENT_" + System.currentTimeMillis()
+                          var chosenSubId = SubscriptionManager.INVALID_SUBSCRIPTION_ID
+                          if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+                              val subMgr = ctx.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+                              val activeList = subMgr.activeSubscriptionInfoList
+                              if (!activeList.isNullOrEmpty()) {
+                                  val matched = activeList.find { it.simSlotIndex == simSlotIndex } ?: activeList[0]
+                                  chosenSubId = matched.subscriptionId
+                              }
+                          }
+
+                          val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                              val base = ctx.getSystemService(SmsManager::class.java)
+                              if (chosenSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                                  base.createForSubscriptionId(chosenSubId)
+                              } else base
+                          } else {
+                              @Suppress("DEPRECATION")
+                              if (chosenSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                                  SmsManager.getSmsManagerForSubscriptionId(chosenSubId)
+                              } else SmsManager.getDefault()
+                          }
+
+                          val action = "STUDENT_SIM_SMS_" + System.currentTimeMillis()
                           smsReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
                           smsReceiver = object : BroadcastReceiver() {
                               override fun onReceive(c: Context?, i: Intent?) {
-                                  if (resultCode != Activity.RESULT_OK) {
-                                      openDefaultMessagesApp(targetNumber, smsBody)
+                                  val ok = (resultCode == Activity.RESULT_OK)
+                                  webViewRef?.post {
+                                      webViewRef?.evaluateJavascript("onSimSmsDeliveryResult($ok, '$clean')", null)
                                   }
                               }
                           }
@@ -273,31 +318,11 @@ jobs:
                               Intent(action), PendingIntent.FLAG_IMMUTABLE
                           )
 
-                          val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                              ctx.getSystemService(SmsManager::class.java)
-                          } else {
-                              @Suppress("DEPRECATION")
-                              SmsManager.getDefault()
-                          }
                           smsManager.sendTextMessage(targetNumber, null, smsBody, sentPI, null)
-                          "SENT_DIRECT"
+                          "DISPATCHED"
                       } catch (e: Exception) {
-                          openDefaultMessagesApp(targetNumber, smsBody)
-                          "OPENED_MESSAGES_APP"
+                          "ERROR: ${e.message}"
                       }
-                  }
-
-                  @JavascriptInterface
-                  fun openDefaultMessagesApp(phone: String, body: String) {
-                      try {
-                          val clean = phone.filter { it.isDigit() }.takeLast(10)
-                          val target = if (clean.length == 10) "+91$clean" else phone
-                          val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$target")).apply {
-                              putExtra("sms_body", body)
-                              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                          }
-                          ctx.startActivity(smsIntent)
-                      } catch (_: Exception) {}
                   }
 
                   @JavascriptInterface
