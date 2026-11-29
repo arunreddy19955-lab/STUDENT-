@@ -24,13 +24,16 @@ jobs:
         run: |
           unzip -q STUDENT_LMS_Android_Project.zip -d extracted
 
-      - name: Inject Updated UI, Force New App Icon & Link WebView
+      - name: Inject Updated UI, Native Android Bridge & App Icon
         run: |
-          mkdir -p extracted/STUDENT_LMS_Android/app/src/main/assets
-          cp index.html extracted/STUDENT_LMS_Android/app/src/main/assets/index.html
-          cp ic_launcher.jpg extracted/STUDENT_LMS_Android/app/src/main/assets/ic_launcher.jpg
+          MAIN_DIR=$(find extracted -type f -name "AndroidManifest.xml" | grep "/src/main/" | head -n 1 | xargs dirname)
+          APP_DIR=$(dirname $(dirname "$MAIN_DIR"))
 
-          # Convert ic_launcher.jpg to 512x512 PNG using Java
+          mkdir -p "$MAIN_DIR/assets"
+          cp index.html "$MAIN_DIR/assets/index.html"
+          cp ic_launcher.jpg "$MAIN_DIR/assets/ic_launcher.jpg"
+
+          # Convert ic_launcher.jpg to 512x512 PNG
           cat << 'EOF' > ConvertIcon.java
           import java.awt.Color;
           import java.awt.Graphics2D;
@@ -55,21 +58,25 @@ jobs:
           EOF
           javac ConvertIcon.java && java ConvertIcon
 
-          # Remove ALL old adaptive/webp/xml icons and explicitly create mipmap folders
-          rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-*
-          rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/drawable-anydpi*
-          rm -f extracted/STUDENT_LMS_Android/app/src/main/res/drawable*/ic_launcher*
+          rm -rf "$MAIN_DIR/res"/mipmap-*
+          rm -rf "$MAIN_DIR/res"/drawable-anydpi*
+          rm -f "$MAIN_DIR/res"/drawable*/ic_launcher*
 
-          mkdir -p extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-xxxhdpi
-          cp ic_launcher_fixed.png extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          cp ic_launcher_fixed.png extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "$MAIN_DIR/res/mipmap-$density"
+            cp ic_launcher_fixed.png "$MAIN_DIR/res/mipmap-$density/ic_launcher.png"
+            cp ic_launcher_fixed.png "$MAIN_DIR/res/mipmap-$density/ic_launcher_round.png"
+          done
 
-          # Force AndroidManifest.xml to use @mipmap/ic_launcher and enable Internet/Storage permissions
-          cat << 'EOF' > extracted/STUDENT_LMS_Android/app/src/main/AndroidManifest.xml
+          # AndroidManifest with SMS, Notification, Alarm & Internet permissions
+          cat << 'EOF' > "$MAIN_DIR/AndroidManifest.xml"
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.SEND_SMS" />
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
               <application
                   android:allowBackup="true"
@@ -88,22 +95,73 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+                  <receiver android:name=".ReminderReceiver" android:exported="false" />
               </application>
           </manifest>
           EOF
 
-          sed -i 's/android {/android {\n    compileOptions {\n        sourceCompatibility = org.gradle.api.JavaVersion.VERSION_17\n        targetCompatibility = org.gradle.api.JavaVersion.VERSION_17\n    }/g' extracted/STUDENT_LMS_Android/app/build.gradle.kts
+          GRADLE_FILE=$(find "$APP_DIR" -maxdepth 1 -name "build.gradle*" | head -n 1)
+          sed -i 's/android {/android {\n    compileOptions {\n        sourceCompatibility = org.gradle.api.JavaVersion.VERSION_17\n        targetCompatibility = org.gradle.api.JavaVersion.VERSION_17\n    }/g' "$GRADLE_FILE"
 
-          cat << 'EOF' > extracted/STUDENT_LMS_Android/app/src/main/java/com/student/lms/MainActivity.kt
+          PKG_DIR=$(find "$MAIN_DIR/java" -name "MainActivity.kt" | head -n 1 | xargs dirname)
+
+          # BroadcastReceiver for Scheduled Daily Attendance Notification
+          cat << 'EOF' > "$PKG_DIR/ReminderReceiver.kt"
+          package com.student.lms
+
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Build
+          import androidx.core.app.NotificationCompat
+
+          class ReminderReceiver : BroadcastReceiver() {
+              override fun onReceive(context: Context, intent: Intent) {
+                  val channelId = "student_attendance_channel"
+                  val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val ch = NotificationChannel(channelId, "Attendance Reminders", NotificationManager.IMPORTANCE_HIGH)
+                      nm.createNotificationChannel(ch)
+                  }
+                  val openIntent = Intent(context, MainActivity::class.java)
+                  val pi = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_IMMUTABLE)
+
+                  val notif = NotificationCompat.Builder(context, channelId)
+                      .setSmallIcon(R.mipmap.ic_launcher)
+                      .setContentTitle("STUDENT Attendance Reminder")
+                      .setContentText("Tap to mark today's Present ✔️ or Absent ❌ attendance!")
+                      .setPriority(NotificationCompat.PRIORITY_HIGH)
+                      .setAutoCancel(true)
+                      .setContentIntent(pi)
+                      .build()
+                  nm.notify(1001, notif)
+              }
+          }
+          EOF
+
+          # MainActivity with Permanent Device ID, Real SMS OTP, and Notification Scheduler
+          cat << 'EOF' > "$PKG_DIR/MainActivity.kt"
           package com.student.lms
 
           import android.Manifest
+          import android.app.AlarmManager
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.Context
           import android.content.Intent
           import android.content.pm.PackageManager
           import android.graphics.Color
           import android.net.Uri
+          import android.os.Build
           import android.os.Bundle
+          import android.provider.Settings
+          import android.telephony.SmsManager
           import android.view.View
+          import android.webkit.JavascriptInterface
           import android.webkit.PermissionRequest
           import android.webkit.ValueCallback
           import android.webkit.WebChromeClient
@@ -112,7 +170,11 @@ jobs:
           import androidx.activity.ComponentActivity
           import androidx.activity.result.contract.ActivityResultContracts
           import androidx.core.app.ActivityCompat
+          import androidx.core.app.NotificationCompat
           import androidx.core.content.ContextCompat
+          import java.math.BigInteger
+          import java.security.MessageDigest
+          import java.util.Calendar
 
           class MainActivity : ComponentActivity() {
               private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -130,9 +192,11 @@ jobs:
                   window.statusBarColor = Color.WHITE
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
-                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 1)
+                  val perms = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.SEND_SMS)
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      perms.add(Manifest.permission.POST_NOTIFICATIONS)
                   }
+                  ActivityCompat.requestPermissions(this, perms.toTypedArray(), 10)
 
                   val webView = WebView(this)
                   webView.fitsSystemWindows = true
@@ -142,6 +206,7 @@ jobs:
                   webView.settings.allowFileAccess = true
                   webView.settings.mediaPlaybackRequiresUserGesture = false
                   webView.webViewClient = WebViewClient()
+                  webView.addJavascriptInterface(AndroidBridge(this), "AndroidNative")
 
                   webView.webChromeClient = object : WebChromeClient() {
                       override fun onPermissionRequest(request: PermissionRequest) {
@@ -164,14 +229,80 @@ jobs:
                   setContentView(webView)
                   webView.loadUrl("file:///android_asset/index.html")
               }
+
+              inner class AndroidBridge(private val ctx: Context) {
+                  @JavascriptInterface
+                  fun getPermanentDeviceId(): String {
+                      val androidId = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) ?: "student_default"
+                      val md = MessageDigest.getInstance("SHA-256")
+                      val num = BigInteger(1, md.digest(androidId.toByteArray())).mod(BigInteger.valueOf(89999999L)).toLong() + 10000000L
+                      return num.toString()
+                  }
+
+                  @JavascriptInterface
+                  fun sendSmsOtp(phone: String, otp: String): Boolean {
+                      return try {
+                          val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                              ctx.getSystemService(SmsManager::class.java)
+                          } else {
+                              @Suppress("DEPRECATION")
+                              SmsManager.getDefault()
+                          }
+                          smsManager.sendTextMessage(phone, null, "STUDENT App Verification OTP: $otp", null, null)
+                          showInstantNotification("STUDENT OTP Sent", "Your OTP $otp was sent to your Messages app.")
+                          true
+                      } catch (e: Exception) {
+                          showInstantNotification("STUDENT Verification OTP", "Your OTP code is: $otp")
+                          false
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun showInstantNotification(title: String, body: String) {
+                      val channelId = "student_attendance_channel"
+                      val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          val ch = NotificationChannel(channelId, "STUDENT Alerts", NotificationManager.IMPORTANCE_HIGH)
+                          nm.createNotificationChannel(ch)
+                      }
+                      val notif = NotificationCompat.Builder(ctx, channelId)
+                          .setSmallIcon(R.mipmap.ic_launcher)
+                          .setContentTitle(title)
+                          .setContentText(body)
+                          .setPriority(NotificationCompat.PRIORITY_HIGH)
+                          .setAutoCancel(true)
+                          .build()
+                      nm.notify((System.currentTimeMillis() % 10000).toInt(), notif)
+                  }
+
+                  @JavascriptInterface
+                  fun scheduleDailyAttendance(hour: Int, minute: Int) {
+                      val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                      val intent = Intent(ctx, ReminderReceiver::class.java)
+                      val pi = PendingIntent.getBroadcast(ctx, 2002, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+                      val cal = Calendar.getInstance().apply {
+                          set(Calendar.HOUR_OF_DAY, hour)
+                          set(Calendar.MINUTE, minute)
+                          set(Calendar.SECOND, 0)
+                          if (timeInMillis <= System.currentTimeMillis()) {
+                              add(Calendar.DAY_OF_YEAR, 1)
+                          }
+                      }
+                      am.setRepeating(AlarmManager.RTC_WAKEUP, cal.timeInMillis, AlarmManager.INTERVAL_DAY, pi)
+                      showInstantNotification("Attendance Reminder Set", String.format("Daily reminder scheduled for %02d:%02d", hour, minute))
+                  }
+              }
           }
           EOF
 
       - name: Build APK
-        working-directory: extracted/STUDENT_LMS_Android
-        run: gradle :app:assembleDebug
+        run: |
+          PROJECT_ROOT=$(find extracted -name "gradlew" -o -name "settings.gradle*" | head -n 1 | xargs dirname)
+          cd "$PROJECT_ROOT"
+          gradle :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: STUDENT-debug-apk
-          path: extracted/STUDENT_LMS_Android/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
