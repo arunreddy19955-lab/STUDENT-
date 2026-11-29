@@ -328,7 +328,7 @@
 <body>
 <div class="iphone-frame">
 
-  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + 2FA + DEFAULT MESSAGES OTP ==================== -->
+  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + 2FA + DIRECT TARGET SMS OTP ==================== -->
   <div id="authSection" class="ig-auth-wrap">
     <div class="ig-top">
       <img src="ic_launcher.jpg" class="ig-logo" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
@@ -358,11 +358,11 @@
         </div>
       </form>
 
-      <!-- STEP 2: TWO-STEP VERIFICATION (INSTAGRAM-STYLE 6-DIGIT SMS CODE) -->
+      <!-- STEP 2: TWO-STEP VERIFICATION -->
       <div id="twoFactorForm" class="hidden">
         <div style="text-align:center; margin-bottom:12px;">
           <div style="font-size:15px; font-weight:800; color:#111827;">Two-Step Verification</div>
-          <p id="twoFactorDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit code sent to your phone's Messages app.</p>
+          <p id="twoFactorDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent to the registered phone number.</p>
         </div>
         <input type="number" id="twoFactorInput" class="ig-input" placeholder="6-Digit Security Code" autocomplete="one-time-code" />
         <button type="button" class="ig-btn" onclick="verifyTwoFactorLogin()">Confirm & Log In</button>
@@ -372,7 +372,7 @@
         </div>
       </div>
 
-      <!-- REGISTRATION FORM (WITH TWO-STEP VERIFICATION OPTION) -->
+      <!-- REGISTRATION FORM -->
       <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
         <input type="tel" id="regPhone" class="ig-input" placeholder="Phone Number (10 digits)" required />
         <input type="password" id="regPassword" class="ig-input" placeholder="Create Password" required />
@@ -381,12 +381,12 @@
         <div class="switch-row">
           <div>
             <div style="font-size:13px; font-weight:700;">Two-Step Verification (SMS)</div>
-            <div style="font-size:11px; color:#6b7280;">Require SMS OTP on every login</div>
+            <div style="font-size:11px; color:#6b7280;">Send SMS OTP to registered number on login</div>
           </div>
           <button type="button" id="reg2faToggle" class="toggle-pill on" onclick="this.classList.toggle('on')"></button>
         </div>
 
-        <button type="submit" class="ig-btn">Sign Up & Verify Phone</button>
+        <button type="submit" class="ig-btn">Sign Up & Get ID</button>
       </form>
 
       <!-- UNIQUE STUDENT ID GENERATED SCREEN -->
@@ -399,11 +399,11 @@
         <button type="button" class="ig-btn" onclick="proceedToSignInWithId()">Continue to Log In →</button>
       </div>
 
-      <!-- FORGOT PASSWORD -> DEFAULT PHONE MESSAGES SMS OTP -> NEW PASSWORD -->
+      <!-- FORGOT PASSWORD -> DIRECT SMS OTP TO TARGET NUMBER -> NEW PASSWORD -->
       <div id="forgotForm" class="hidden">
         <div id="otpStep1">
           <input type="tel" id="forgotPhone" class="ig-input" placeholder="Enter Registered Phone Number" />
-          <button type="button" class="ig-btn" onclick="sendOTP()">Send SMS OTP to Messages App</button>
+          <button type="button" class="ig-btn" onclick="sendOTP()">Send SMS OTP</button>
         </div>
 
         <div id="otpStep2" class="hidden">
@@ -694,7 +694,6 @@
 
       <!-- TAB 6: DYNAMIC B.TECH / INTER / SCHOOL PAGE + 2FA SECURITY -->
       <section id="tab-profile" class="hidden">
-        <!-- Attendance Card -->
         <div class="card" onclick="navigateTab('attendance')" style="cursor:pointer; background:linear-gradient(135deg,#eff6ff,#dbeafe); border:1px solid #bfdbfe;">
           <div class="card-title" style="margin-bottom:4px;">
             <span style="color:#1e3a8a;">📅 Attendance Overview</span>
@@ -703,7 +702,6 @@
           <p id="profileAttSub" style="font-size:13px; color:#1e40af;">Tap here to mark Present, Absent, or Holiday →</p>
         </div>
 
-        <!-- Education Details Form -->
         <div class="card">
           <div class="card-title" id="eduSectionTitle">🎓 B.Tech Details</div>
 
@@ -730,7 +728,6 @@
           <button class="ig-btn" onclick="updateProfileDetails()">Save Details</button>
         </div>
 
-        <!-- Two-Step Verification Settings Card (Visible in Full Profile) -->
         <div class="card" id="twoFactorSettingsCard">
           <div class="card-title">🔐 Account Security (Two-Step Verification)</div>
           <div class="switch-row" style="margin-bottom:0;">
@@ -742,7 +739,6 @@
           </div>
         </div>
 
-        <!-- Section-Specific Certificates & Documents Card -->
         <div class="card">
           <div class="card-title" id="sectionDocsTitle">📄 B.Tech Certificates & Documents</div>
           <input type="text" id="secDocTitleInput" class="ig-input" placeholder="Certificate / Memo Name" />
@@ -767,7 +763,7 @@
 </div>
 
   <script>
-    // ==================== MULTI-USER CLOUD DATABASE + INSTAGRAM 2FA & SMS OTP ====================
+    // ==================== MULTI-USER CLOUD DATABASE + DIRECT TARGET SMS OTP ====================
     const CLOUD_ROOT = "https://student-lms-cloud-default-rtdb.firebaseio.com";
     let generatedOTP = "";
     let otpTargetAccount = null;
@@ -786,7 +782,11 @@
     function sendRealPhoneSms(phone, code) {
       const digits = cleanPhone(phone);
       if (window.AndroidNative && typeof window.AndroidNative.sendSmsOtp === "function") {
-        return window.AndroidNative.sendSmsOtp(digits, code);
+        const status = window.AndroidNative.sendSmsOtp(digits, code);
+        if (status === "PERMISSION_REQUIRED") {
+          showAuthMsg("⚠️ Please tap 'Allow' for SMS permission so OTP can be sent to +91 " + digits, true);
+        }
+        return status;
       }
       return "NO_BRIDGE";
     }
@@ -928,7 +928,7 @@
       document.getElementById("loginPassword").focus();
     }
 
-    // ==================== INSTAGRAM AUTH + TWO-STEP VERIFICATION + DEFAULT MESSAGES SMS ====================
+    // ==================== INSTAGRAM AUTH + TWO-STEP VERIFICATION + DIRECT TARGET SMS ====================
     function toggleLoginRegister() {
       if (authMode === "login") switchAuthMode("register");
       else switchAuthMode("login");
@@ -952,7 +952,7 @@
         bottomBtn.classList.remove("hidden");
       } else if (mode === "2fa") {
         document.getElementById("twoFactorForm").classList.remove("hidden");
-        document.getElementById("authSubtitle").innerText = "Security Check • Check Default Messages App";
+        document.getElementById("authSubtitle").innerText = "Security Check • SMS Sent to Registered Number";
         bottomBtn.classList.add("hidden");
       } else if (mode === "register") {
         document.getElementById("registerForm").classList.remove("hidden");
@@ -968,7 +968,7 @@
         document.getElementById("otpStep1").classList.remove("hidden");
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.add("hidden");
-        document.getElementById("authSubtitle").innerText = "Reset password via Default Messages SMS";
+        document.getElementById("authSubtitle").innerText = "Reset password via SMS OTP";
         bottomBtn.classList.add("hidden");
       }
     }
@@ -1050,14 +1050,15 @@
         return showAuthMsg("Incorrect Password! Tap 'Forgot password?' to reset via SMS OTP.");
       }
 
-      // If Two-Step Verification is enabled, send 6-digit SMS OTP to registered phone number
       if (matchedAccount.twoFactorEnabled) {
         pending2FAAccount = matchedAccount;
         generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-        sendRealPhoneSms(matchedAccount.phone, generatedOTP);
+        const smsStatus = sendRealPhoneSms(matchedAccount.phone, generatedOTP);
         switchAuthMode("2fa");
-        document.getElementById("twoFactorDesc").innerText = `We sent a 6-digit SMS code to +91 ${matchedAccount.phone} in your phone's Messages app.`;
-        showAuthMsg(`📩 6-digit SMS sent to +91 ${matchedAccount.phone}`, false);
+        document.getElementById("twoFactorDesc").innerText = `We sent a 6-digit SMS code directly to +91 ${matchedAccount.phone}. Ask that phone owner for the code.`;
+        if (smsStatus !== "PERMISSION_REQUIRED") {
+          showAuthMsg(`📩 6-digit SMS sent directly to +91 ${matchedAccount.phone}`, false);
+        }
         return;
       }
 
@@ -1067,8 +1068,10 @@
     function resendTwoFactorSms() {
       if (!pending2FAAccount) return;
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      sendRealPhoneSms(pending2FAAccount.phone, generatedOTP);
-      showAuthMsg(`📩 New 6-digit SMS sent to +91 ${pending2FAAccount.phone}`, false);
+      const smsStatus = sendRealPhoneSms(pending2FAAccount.phone, generatedOTP);
+      if (smsStatus !== "PERMISSION_REQUIRED") {
+        showAuthMsg(`📩 New 6-digit SMS sent directly to +91 ${pending2FAAccount.phone}`, false);
+      }
     }
 
     function verifyTwoFactorLogin() {
@@ -1077,7 +1080,7 @@
         document.getElementById("twoFactorInput").value = "";
         completeLoginSession(pending2FAAccount);
       } else {
-        showAuthMsg("❌ Invalid 6-digit code. Check your phone's default Messages app.");
+        showAuthMsg("❌ Invalid 6-digit code. Enter the code received on +91 " + (pending2FAAccount?.phone || ""));
       }
     }
 
@@ -1094,7 +1097,6 @@
       }
     }
 
-    // Forgot Password -> Sends 6-Digit SMS to exact entered phone number in Default Messages App
     async function sendOTP() {
       const phone = cleanPhone(document.getElementById("forgotPhone").value);
       if (phone.length !== 10) return showAuthMsg("Enter a valid 10-digit registered phone number.");
@@ -1107,9 +1109,11 @@
 
       otpTargetAccount = acc;
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      sendRealPhoneSms(phone, generatedOTP);
+      const smsStatus = sendRealPhoneSms(phone, generatedOTP);
 
-      showAuthMsg(`📩 6-digit SMS OTP sent to <b>+91 ${phone}</b> in your default Messages app`, false);
+      if (smsStatus !== "PERMISSION_REQUIRED") {
+        showAuthMsg(`📩 6-digit SMS OTP sent directly to <b>+91 ${phone}</b>`, false);
+      }
       document.getElementById("otpStep1").classList.add("hidden");
       document.getElementById("otpStep2").classList.remove("hidden");
     }
@@ -1121,7 +1125,7 @@
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.remove("hidden");
       } else {
-        showAuthMsg("❌ Wrong SMS code! Check your phone's default Messages app.");
+        showAuthMsg("❌ Wrong SMS code! Enter the 6-digit code sent to +91 " + (otpTargetAccount?.phone || ""));
       }
     }
 
@@ -1415,7 +1419,6 @@
       updateAttendanceGraph(attData);
     }
 
-    // Cycle: Empty -> Present (P) -> Absent (A) -> Holiday (H) -> Empty
     async function toggleDayAttendance(key) {
       await mutateActiveAccount(acc => {
         if (!acc.attendance) acc.attendance = {};
@@ -1448,7 +1451,7 @@
       const present = vals.filter(v => v === "P").length;
       const absent = vals.filter(v => v === "A").length;
       const holidays = vals.filter(v => v === "H").length;
-      const workingTotal = present + absent; // Holidays excluded from working days denominator
+      const workingTotal = present + absent;
       const percent = workingTotal > 0 ? Math.round((present / workingTotal) * 100) : 0;
 
       document.getElementById("homeAttPercent").innerText = percent + "%";
