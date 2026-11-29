@@ -55,18 +55,14 @@ jobs:
           EOF
           javac ConvertIcon.java && java ConvertIcon
 
-          # Remove ALL old adaptive/webp/xml icons and replace with new PNG
-          rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-anydpi*
+          # Remove ALL old adaptive/webp/xml icons and explicitly create mipmap folders
+          rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-*
           rm -rf extracted/STUDENT_LMS_Android/app/src/main/res/drawable-anydpi*
           rm -f extracted/STUDENT_LMS_Android/app/src/main/res/drawable*/ic_launcher*
 
-          for dir in extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-*; do
-            if [ -d "$dir" ]; then
-              rm -f "$dir"/ic_launcher*
-              cp ic_launcher_fixed.png "$dir/ic_launcher.png"
-              cp ic_launcher_fixed.png "$dir/ic_launcher_round.png"
-            fi
-          done
+          mkdir -p extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-xxxhdpi
+          cp ic_launcher_fixed.png extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp ic_launcher_fixed.png extracted/STUDENT_LMS_Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
 
           # Force AndroidManifest.xml to use @mipmap/ic_launcher and enable Internet/Storage permissions
           cat << 'EOF' > extracted/STUDENT_LMS_Android/app/src/main/AndroidManifest.xml
