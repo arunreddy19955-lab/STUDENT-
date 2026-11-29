@@ -64,6 +64,30 @@
     }
     .ig-input:focus { border-color: var(--primary); background: #ffffff; }
 
+    /* Password Box with Show/Hide Eye Button */
+    .pw-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .pw-wrap .ig-input {
+      margin-bottom: 0;
+      padding-right: 46px;
+    }
+    .pw-eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
     .ig-btn {
       width: 100%; padding: 14px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, #1a73e8, #2563eb); color: #fff;
@@ -328,7 +352,7 @@
 <body>
 <div class="iphone-frame">
 
-  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + 2FA + DIRECT TARGET SMS OTP ==================== -->
+  <!-- ==================== 1. INSTAGRAM-STYLE LOGIN + 2FA + EYE ICON ==================== -->
   <div id="authSection" class="ig-auth-wrap">
     <div class="ig-top">
       <img src="ic_launcher.jpg" class="ig-logo" alt="Student Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135755.png'" />
@@ -347,10 +371,15 @@
         <div class="ig-divider"><span>OR LOG IN WITH ANOTHER ID / PHONE</span></div>
       </div>
 
-      <!-- STEP 1: LOGIN FORM -->
+      <!-- STEP 1: LOGIN FORM WITH PASSWORD EYE ICON -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <input type="text" id="loginIdentifier" class="ig-input" placeholder="Student ID or Phone Number" required />
-        <input type="password" id="loginPassword" class="ig-input" placeholder="Password" required />
+        <div class="pw-wrap">
+          <input type="password" id="loginPassword" class="ig-input" placeholder="Password" required />
+          <button type="button" class="pw-eye-btn" onclick="togglePasswordEye('loginPassword', this)" aria-label="Show password">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
         <button type="submit" class="ig-btn">Log In</button>
 
         <div style="text-align:center; margin-top:14px;">
@@ -372,11 +401,21 @@
         </div>
       </div>
 
-      <!-- REGISTRATION FORM -->
+      <!-- REGISTRATION FORM WITH PASSWORD EYE ICONS -->
       <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
         <input type="tel" id="regPhone" class="ig-input" placeholder="Phone Number (10 digits)" required />
-        <input type="password" id="regPassword" class="ig-input" placeholder="Create Password" required />
-        <input type="password" id="regConfirmPassword" class="ig-input" placeholder="Confirm Password" required />
+        <div class="pw-wrap">
+          <input type="password" id="regPassword" class="ig-input" placeholder="Create Password" required />
+          <button type="button" class="pw-eye-btn" onclick="togglePasswordEye('regPassword', this)" aria-label="Show password">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pw-wrap">
+          <input type="password" id="regConfirmPassword" class="ig-input" placeholder="Confirm Password" required />
+          <button type="button" class="pw-eye-btn" onclick="togglePasswordEye('regConfirmPassword', this)" aria-label="Show password">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
 
         <div class="switch-row">
           <div>
@@ -386,20 +425,30 @@
           <button type="button" id="reg2faToggle" class="toggle-pill on" onclick="this.classList.toggle('on')"></button>
         </div>
 
-        <button type="submit" class="ig-btn">Sign Up & Get ID</button>
+        <button type="submit" class="ig-btn">Sign Up & Verify Phone</button>
       </form>
+
+      <!-- SIGNUP OTP VERIFICATION STEP -->
+      <div id="signupOtpBox" class="hidden">
+        <div style="text-align:center; margin-bottom:12px;">
+          <div style="font-size:15px; font-weight:800; color:#111827;">Verify Phone Number</div>
+          <p id="signupOtpDesc" style="font-size:12px; color:#6b7280; margin-top:4px;">Enter the 6-digit SMS code sent to your Messages app.</p>
+        </div>
+        <input type="number" id="signupOtpInput" class="ig-input" placeholder="Enter 6-Digit SMS OTP" autocomplete="one-time-code" />
+        <button type="button" class="ig-btn" onclick="verifySignupOtp()">Verify & Create Student ID</button>
+      </div>
 
       <!-- UNIQUE STUDENT ID GENERATED SCREEN -->
       <div id="idGeneratedBox" class="hidden">
         <div class="id-reveal-box">
-          <p style="font-size:13px; color:#1e3a8a; font-weight:600;">Account Created! Your Student ID is:</p>
+          <p style="font-size:13px; color:#1e3a8a; font-weight:600;">Account Verified! Your Student ID is:</p>
           <div class="id-num" id="newGeneratedIdText">83626278</div>
           <p style="font-size:12px; color:#475569;">Log in from any phone using this <b>Student ID</b> (or your <b>Phone Number</b>) and Password.</p>
         </div>
         <button type="button" class="ig-btn" onclick="proceedToSignInWithId()">Continue to Log In →</button>
       </div>
 
-      <!-- FORGOT PASSWORD -> DIRECT SMS OTP TO TARGET NUMBER -> NEW PASSWORD -->
+      <!-- FORGOT PASSWORD -> SMS OTP -> NEW PASSWORD WITH EYE ICON -->
       <div id="forgotForm" class="hidden">
         <div id="otpStep1">
           <input type="tel" id="forgotPhone" class="ig-input" placeholder="Enter Registered Phone Number" />
@@ -412,7 +461,12 @@
         </div>
 
         <div id="otpStep3" class="hidden">
-          <input type="password" id="newResetPassword" class="ig-input" placeholder="Enter New Password" />
+          <div class="pw-wrap">
+            <input type="password" id="newResetPassword" class="ig-input" placeholder="Enter New Password" />
+            <button type="button" class="pw-eye-btn" onclick="togglePasswordEye('newResetPassword', this)" aria-label="Show password">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
           <button type="button" class="ig-btn" onclick="resetPassword()">Save New Password</button>
         </div>
 
@@ -763,11 +817,30 @@
 </div>
 
   <script>
+    // ==================== PASSWORD SHOW / HIDE EYE TOGGLE ====================
+    const EYE_OPEN_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+    function togglePasswordEye(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        btnEl.innerHTML = EYE_OFF_SVG;
+        btnEl.style.color = "#1a73e8";
+      } else {
+        inp.type = "password";
+        btnEl.innerHTML = EYE_OPEN_SVG;
+        btnEl.style.color = "#6b7280";
+      }
+    }
+
     // ==================== MULTI-USER CLOUD DATABASE + DIRECT TARGET SMS OTP ====================
     const CLOUD_ROOT = "https://student-lms-cloud-default-rtdb.firebaseio.com";
     let generatedOTP = "";
     let otpTargetAccount = null;
     let pending2FAAccount = null;
+    let pendingSignupAccount = null;
     let currentTab = "home";
     let currentEduSection = "btech";
     let viewDate = new Date();
@@ -782,11 +855,7 @@
     function sendRealPhoneSms(phone, code) {
       const digits = cleanPhone(phone);
       if (window.AndroidNative && typeof window.AndroidNative.sendSmsOtp === "function") {
-        const status = window.AndroidNative.sendSmsOtp(digits, code);
-        if (status === "PERMISSION_REQUIRED") {
-          showAuthMsg("⚠️ Please tap 'Allow' for SMS permission so OTP can be sent to +91 " + digits, true);
-        }
-        return status;
+        return window.AndroidNative.sendSmsOtp(digits, code);
       }
       return "NO_BRIDGE";
     }
@@ -941,6 +1010,7 @@
       document.getElementById("loginForm").classList.add("hidden");
       document.getElementById("twoFactorForm").classList.add("hidden");
       document.getElementById("registerForm").classList.add("hidden");
+      document.getElementById("signupOtpBox").classList.add("hidden");
       document.getElementById("forgotForm").classList.add("hidden");
       document.getElementById("idGeneratedBox").classList.add("hidden");
 
@@ -952,13 +1022,17 @@
         bottomBtn.classList.remove("hidden");
       } else if (mode === "2fa") {
         document.getElementById("twoFactorForm").classList.remove("hidden");
-        document.getElementById("authSubtitle").innerText = "Security Check • SMS Sent to Registered Number";
+        document.getElementById("authSubtitle").innerText = "Security Check • SMS Sent to Target Phone";
         bottomBtn.classList.add("hidden");
       } else if (mode === "register") {
         document.getElementById("registerForm").classList.remove("hidden");
         document.getElementById("authSubtitle").innerText = "Create a new Student account";
         bottomBtn.innerText = "Already have an account? Log In";
         bottomBtn.classList.remove("hidden");
+      } else if (mode === "signup_otp") {
+        document.getElementById("signupOtpBox").classList.remove("hidden");
+        document.getElementById("authSubtitle").innerText = "Verify Phone Number via SMS";
+        bottomBtn.classList.add("hidden");
       } else if (mode === "id_created") {
         document.getElementById("idGeneratedBox").classList.remove("hidden");
         document.getElementById("authSubtitle").innerText = "Save your Student ID";
@@ -997,7 +1071,7 @@
       if (phone.length !== 10) return showAuthMsg("Please enter a valid 10-digit phone number.");
       if (pass !== confirmPass) return showAuthMsg("Passwords do not match!");
 
-      showAuthMsg("Creating account...", false);
+      showAuthMsg("Checking phone number...", false);
       const existing = await findAccountByIdOrPhone(phone);
       if (existing && existing.studentId) {
         document.getElementById("loginIdentifier").value = existing.studentId;
@@ -1006,7 +1080,7 @@
       }
 
       const studentId = Math.floor(10000000 + Math.random() * 90000000).toString();
-      const newAcc = {
+      pendingSignupAccount = {
         studentId,
         phone,
         password: pass,
@@ -1022,11 +1096,26 @@
         exam: null,
         reminderTime: "16:30"
       };
-      await saveAccountEverywhere(newAcc);
 
-      pendingNewId = studentId;
-      document.getElementById("newGeneratedIdText").innerText = studentId;
-      switchAuthMode("id_created");
+      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      sendRealPhoneSms(phone, generatedOTP);
+
+      switchAuthMode("signup_otp");
+      document.getElementById("signupOtpDesc").innerText = `We sent a 6-digit SMS verification code to +91 ${phone}.`;
+      showAuthMsg(`📩 SMS OTP sent to +91 ${phone}`, false);
+    }
+
+    async function verifySignupOtp() {
+      const code = document.getElementById("signupOtpInput").value.trim();
+      if (code === generatedOTP && generatedOTP !== "" && pendingSignupAccount) {
+        await saveAccountEverywhere(pendingSignupAccount);
+        pendingNewId = pendingSignupAccount.studentId;
+        document.getElementById("newGeneratedIdText").innerText = pendingNewId;
+        document.getElementById("signupOtpInput").value = "";
+        switchAuthMode("id_created");
+      } else {
+        showAuthMsg("❌ Invalid 6-digit SMS code. Check Messages on +91 " + (pendingSignupAccount?.phone || ""));
+      }
     }
 
     function proceedToSignInWithId() {
@@ -1053,12 +1142,10 @@
       if (matchedAccount.twoFactorEnabled) {
         pending2FAAccount = matchedAccount;
         generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-        const smsStatus = sendRealPhoneSms(matchedAccount.phone, generatedOTP);
+        sendRealPhoneSms(matchedAccount.phone, generatedOTP);
         switchAuthMode("2fa");
-        document.getElementById("twoFactorDesc").innerText = `We sent a 6-digit SMS code directly to +91 ${matchedAccount.phone}. Ask that phone owner for the code.`;
-        if (smsStatus !== "PERMISSION_REQUIRED") {
-          showAuthMsg(`📩 6-digit SMS sent directly to +91 ${matchedAccount.phone}`, false);
-        }
+        document.getElementById("twoFactorDesc").innerText = `We sent a 6-digit SMS code directly to +91 ${matchedAccount.phone}.`;
+        showAuthMsg(`📩 6-digit SMS sent to +91 ${matchedAccount.phone}`, false);
         return;
       }
 
@@ -1068,10 +1155,8 @@
     function resendTwoFactorSms() {
       if (!pending2FAAccount) return;
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      const smsStatus = sendRealPhoneSms(pending2FAAccount.phone, generatedOTP);
-      if (smsStatus !== "PERMISSION_REQUIRED") {
-        showAuthMsg(`📩 New 6-digit SMS sent directly to +91 ${pending2FAAccount.phone}`, false);
-      }
+      sendRealPhoneSms(pending2FAAccount.phone, generatedOTP);
+      showAuthMsg(`📩 New 6-digit SMS sent to +91 ${pending2FAAccount.phone}`, false);
     }
 
     function verifyTwoFactorLogin() {
@@ -1080,7 +1165,7 @@
         document.getElementById("twoFactorInput").value = "";
         completeLoginSession(pending2FAAccount);
       } else {
-        showAuthMsg("❌ Invalid 6-digit code. Enter the code received on +91 " + (pending2FAAccount?.phone || ""));
+        showAuthMsg("❌ Invalid 6-digit code. Check Messages on +91 " + (pending2FAAccount?.phone || ""));
       }
     }
 
@@ -1109,11 +1194,9 @@
 
       otpTargetAccount = acc;
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      const smsStatus = sendRealPhoneSms(phone, generatedOTP);
+      sendRealPhoneSms(phone, generatedOTP);
 
-      if (smsStatus !== "PERMISSION_REQUIRED") {
-        showAuthMsg(`📩 6-digit SMS OTP sent directly to <b>+91 ${phone}</b>`, false);
-      }
+      showAuthMsg(`📩 6-digit SMS OTP sent to <b>+91 ${phone}</b>`, false);
       document.getElementById("otpStep1").classList.add("hidden");
       document.getElementById("otpStep2").classList.remove("hidden");
     }
@@ -1125,7 +1208,7 @@
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("otpStep3").classList.remove("hidden");
       } else {
-        showAuthMsg("❌ Wrong SMS code! Enter the 6-digit code sent to +91 " + (otpTargetAccount?.phone || ""));
+        showAuthMsg("❌ Wrong SMS code! Check Messages on +91 " + (otpTargetAccount?.phone || ""));
       }
     }
 
